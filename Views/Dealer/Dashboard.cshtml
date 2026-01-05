@@ -1,0 +1,67 @@
+@{
+    ViewData["Title"] = "Dealer Dashboard";
+    Layout = "~/Views/Shared/_DashboardLayout.cshtml";
+}
+
+<div class="dealer-dashboard">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="text-primary-theme">Dealer Dashboard</h2>
+        <div class="text-muted small">@DateTime.Now.ToString("dddd, MMMM dd, yyyy")</div>
+    </div>
+
+    <div class="widget-grid">
+        <a href="@Url.Action("MyApplications", "Dealer")" class="text-decoration-none">
+            <div class="dashboard-card h-100">
+                <div class="card-icon-bg"><i class="fas fa-clock"></i></div>
+                <div class="card-label">Pending NDC</div>
+                <div class="card-value">@ViewBag.Stats.PendingReviews</div>
+                <div class="card-trend text-primary">
+                    <i class="fas fa-arrow-right me-1"></i> Review incoming NDCs
+                </div>
+            </div>
+        </a>
+
+        <div class="dashboard-card h-100">
+            <div class="card-icon-bg"><i class="fas fa-university"></i></div>
+            <div class="card-label">Pending Branch</div>
+            <div class="card-value">@ViewBag.Stats.PendingBranch</div>
+            <div class="card-trend text-success">
+                <i class="fas fa-check me-1"></i> Sent to Transfer Branch
+            </div>
+        </div>
+
+        <a href="@Url.Action("PaymentChallans", "Dealer")" class="text-decoration-none">
+            <div class="dashboard-card h-100">
+                <div class="card-icon-bg"><i class="fas fa-file-invoice-dollar"></i></div>
+                <div class="card-label">Payment Challans</div>
+                <div class="card-value">@ViewBag.Stats.PaymentChallans</div>
+                <div class="card-trend text-info">
+                    <i class="fas fa-eye me-1"></i> View uploaded challans
+                </div>
+            </div>
+        </a>
+
+        <a href="@Url.Action("ConsentForms", "Dealer")" class="text-decoration-none">
+            <div class="dashboard-card h-100">
+                <div class="card-icon-bg"><i class="fas fa-file-signature"></i></div>
+                <div class="card-label">Consent Forms</div>
+                <div class="card-value">@ViewBag.Stats.ConsentForms</div>
+                <div class="card-trend text-warning">
+                    <i class="fas fa-file-alt me-1"></i> Seller & Purchaser forms
+                </div>
+            </div>
+        </a>
+    </div>
+</div>
+
+<style>
+    .text-primary-theme { color: var(--text-primary) !important; }
+    .dealer-dashboard .dashboard-card {
+        border-radius: 20px;
+        padding: 2rem 1.5rem;
+    }
+    .dealer-dashboard .card-value {
+        font-size: 3rem;
+        margin: 0.5rem 0;
+    }
+</style>

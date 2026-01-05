@@ -1,0 +1,128 @@
+@model Assignment.Models.ApplicationUser
+@{
+    var branches = ViewBag.Branches as List<Assignment.Models.Branch> ?? new List<Assignment.Models.Branch>();
+}
+
+<form asp-action="CreateBranchUser" method="post" id="createBranchUserForm">
+    @Html.AntiForgeryToken()
+    
+    <div asp-validation-summary="ModelOnly" class="alert alert-danger border-0" style="display:none;"></div>
+    <div id="formErrors" class="alert alert-danger border-0" style="display:none;"></div>
+
+    <div class="row g-3">
+        <div class="col-md-6">
+            <label class="form-label fw-bold small text-uppercase">First Name</label>
+            <input type="text" name="FirstName" class="form-control" placeholder="John" required />
+        </div>
+
+        <div class="col-md-6">
+            <label class="form-label fw-bold small text-uppercase">Last Name</label>
+            <input type="text" name="LastName" class="form-control" placeholder="Doe" required />
+        </div>
+
+        <div class="col-md-6">
+            <label class="form-label fw-bold small text-uppercase">Email Address</label>
+            <input type="email" name="Email" class="form-control" placeholder="staff@dhagwa.com" required />
+            <div class="form-text small">Used for login.</div>
+        </div>
+
+        <div class="col-md-6">
+            <label class="form-label fw-bold small text-uppercase">Phone Number</label>
+            <input type="text" name="PhoneNumber" class="form-control" placeholder="03XXXXXXXXX" required />
+        </div>
+
+        <div class="col-md-6">
+            <label class="form-label fw-bold small text-uppercase">CNIC Number</label>
+            <input type="text" name="CNIC" id="cnicInputPopup" class="form-control" placeholder="00000-0000000-0" maxlength="15" oninput="formatCNIC(this)" required />
+        </div>
+
+        <div class="col-md-6">
+            <label class="form-label fw-bold small text-uppercase">Assign to Branch</label>
+            <select name="BranchId" id="branchSelect" class="form-select" required>
+                <option value="">-- Select Branch --</option>
+                @if(branches != null && branches.Any())
+                {
+                    foreach(var branch in branches)
+                    {
+                        <option value="@branch.Id">@branch.Name (@branch.Code)</option>
+                    }
+                }
+                else
+                {
+                    <option value="" disabled>No branches available</option>
+                }
+            </select>
+        </div>
+
+        <div class="col-12 mt-4 pt-3 border-top d-flex justify-content-between align-items-center">
+            <span class="text-muted small">
+                <i class="fas fa-info-circle me-1"></i> Default password: <b>Branch@123</b>
+            </span>
+            <button type="submit" class="btn btn-primary rounded-pill px-4 fw-bold">
+                <i class="fas fa-save me-2"></i> Create User
+            </button>
+        </div>
+    </div>
+</form>
+
+<script>
+    function formatCNIC(input) {
+        let val = input.value.replace(/\D/g, ''); 
+        if (val.length > 5) {
+            val = val.substring(0, 5) + '-' + val.substring(5);
+        }
+        if (val.length > 13) {
+            val = val.substring(0, 13) + '-' + val.substring(13, 14);
+        }
+        input.value = val;
+    }
+
+    document.addEventListener('DOMContentLoaded', function() {
+        const form = document.getElementById('createBranchUserForm');
+        if (form) {
+            form.addEventListener('submit', function(e) {
+                e.preventDefault();
+                
+                const formData = new FormData(form);
+                const submitButton = form.querySelector('button[type="submit"]');
+                const originalText = submitButton.innerHTML;
+                
+                submitButton.disabled = true;
+                submitButton.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i> Creating...';
+                
+                fetch(form.action, {
+                    method: 'POST',
+                    body: formData
+                })
+                .then(response => {
+                    if (response.redirected) {
+                        window.location.href = response.url;
+                    } else {
+                        return response.text();
+                    }
+                })
+                .then(html => {
+                    if (html) {
+                        const parser = new DOMParser();
+                        const doc = parser.parseFromString(html, 'text/html');
+                        const errors = doc.querySelector('[asp-validation-summary]');
+                        
+                        if (errors && errors.textContent.trim()) {
+                            document.getElementById('formErrors').innerHTML = errors.innerHTML;
+                            document.getElementById('formErrors').style.display = 'block';
+                        }
+                    }
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    document.getElementById('formErrors').textContent = 'An error occurred. Please try again.';
+                    document.getElementById('formErrors').style.display = 'block';
+                })
+                .finally(() => {
+                    submitButton.disabled = false;
+                    submitButton.innerHTML = originalText;
+                });
+            });
+        }
+    });
+</script>

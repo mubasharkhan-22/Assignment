@@ -1,0 +1,228 @@
+@model Assignment.Models.NDCApplication
+@{
+    ViewData["Title"] = "Create NDC Application";
+    Layout = "~/Views/Shared/_DashboardLayout.cshtml";
+    var errors = ViewData["Errors"] as List<string>;
+}
+
+<div class="row justify-content-center">
+    <div class="col-lg-10">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <div>
+                <h2 class="text-primary-theme fw-bold mb-1">
+                    <i class="fas fa-file-contract me-2"></i> Create NDC Application
+                </h2>
+                <div class="badge bg-info text-dark rounded-pill">
+                    <i class="fas fa-user-tag me-1"></i> On Behalf of: @ViewBag.OwnerName (@ViewBag.OwnerCNIC)
+                </div>
+            </div>
+            <a href="@Url.Action("Dashboard", "Dealer")" class="btn btn-outline-secondary btn-sm">
+                <i class="fas fa-times me-1"></i> Cancel
+            </a>
+        </div>
+
+        @if (errors != null && errors.Count > 0)
+        {
+            <div class="alert alert-danger shadow-sm rounded-3">
+                <ul class="mb-0">
+                    @foreach (var error in errors)
+                    {
+                        <li>@error</li>
+                    }
+                </ul>
+            </div>
+        }
+
+        <div class="card border-0 shadow-sm rounded-4">
+            <div class="card-body p-4">
+                <form asp-action="SaveDealerApplication" method="post" enctype="multipart/form-data">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" asp-for="Id" />
+                    <input type="hidden" asp-for="UserId" />
+
+                    <h5 class="text-primary border-bottom pb-2 mb-3">1. Owner Details</h5>
+                    
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-6">
+                            <label class="form-label">Applicant Name (I / We) <span class="text-danger">*</span></label>
+                            <input asp-for="ApplicantName" class="form-control" placeholder="Enter Full Name" required />
+                            <span asp-validation-for="ApplicantName" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Relation (S/W/D of) <span class="text-danger">*</span></label>
+                            <input asp-for="ApplicantRelation" class="form-control" placeholder="Father/Husband Name" required />
+                            <span asp-validation-for="ApplicantRelation" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">CNIC No <span class="text-danger">*</span></label>
+                            <input asp-for="ApplicantCNIC" class="form-control" placeholder="00000-0000000-0" maxlength="15" oninput="formatCNIC(this)" required />
+                            <span asp-validation-for="ApplicantCNIC" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Mobile No <span class="text-danger">*</span></label>
+                            <input asp-for="ApplicantMobile" class="form-control" placeholder="0300-0000000" required />
+                            <span asp-validation-for="ApplicantMobile" class="text-danger small"></span>
+                        </div>
+                         <div class="col-12">
+                            <label class="form-label">Address <span class="text-danger">*</span></label>
+                            <textarea asp-for="ApplicantAddress" class="form-control" rows="2" required></textarea>
+                            <span asp-validation-for="ApplicantAddress" class="text-danger small"></span>
+                        </div>
+                    </div>
+
+                    <h5 class="text-warning border-bottom pb-2 mb-3">2. Property Details</h5>
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-4">
+                            <label class="form-label">File / Plot</label>
+                            <select asp-for="FileType" class="form-select">
+                                <option value="Plot">Plot</option>
+                                <option value="File">File</option>
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">File/Plot No <span class="text-danger">*</span></label>
+                            <input asp-for="FileNumber" class="form-control" required />
+                            <span asp-validation-for="FileNumber" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Plot Size <span class="text-danger">*</span></label>
+                            <input asp-for="PlotSize" class="form-control" placeholder="e.g. 10 Marla" required />
+                            <span asp-validation-for="PlotSize" class="text-danger small"></span>
+                        </div>
+                         <div class="col-md-4">
+                            <label class="form-label">Phase <span class="text-danger">*</span></label>
+                            <input asp-for="Phase" class="form-control" required />
+                            <span asp-validation-for="Phase" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Membership No <span class="text-danger">*</span></label>
+                            <input asp-for="MembershipNumber" class="form-control" required />
+                            <span asp-validation-for="MembershipNumber" class="text-danger small"></span>
+                        </div>
+                         <div class="col-md-4">
+                            <label class="form-label">Allocation/Location No (If any)</label>
+                            <input asp-for="LocationPlotNumber" class="form-control" />
+                        </div>
+                    </div>
+
+                    <h5 class="text-success border-bottom pb-2 mb-3">3. Transferee Details (In the name of)</h5>
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-6">
+                            <label class="form-label">Name (Mr/Mrs/Miss) <span class="text-danger">*</span></label>
+                            <input asp-for="TransfereeName" class="form-control" required />
+                            <span asp-validation-for="TransfereeName" class="text-danger small"></span>
+                        </div>
+                         <div class="col-md-6">
+                            <label class="form-label">Relation (S/W/D of) <span class="text-danger">*</span></label>
+                            <input asp-for="TransfereeRelation" class="form-control" required />
+                            <span asp-validation-for="TransfereeRelation" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">CNIC No (If available)</label>
+                            <input asp-for="TransfereeCNIC" class="form-control" placeholder="00000-0000000-0" maxlength="15" oninput="formatCNIC(this)" />
+                            <span asp-validation-for="TransfereeCNIC" class="text-danger small"></span>
+                        </div>
+                    </div>
+                    
+                    <h5 class="text-info border-bottom pb-2 mb-3">4. Document Requirements (Step 1)</h5>
+                    
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-6">
+                            <label class="form-label">Photograph 1</label>
+                            <input type="file" asp-for="PhotographUpload" class="form-control" accept="image/*" />
+                             @{ var doc1 = Model?.Documents?.FirstOrDefault(d => d.DocumentName == "Photograph 1"); }
+                             @if(doc1 != null)
+                            {
+                                <div class="mt-1">
+                                    <small class="text-success"><i class="fas fa-check"></i> <a href="@doc1.FilePath" target="_blank" class="text-success text-decoration-none">View Photograph 1</a></small>
+                                </div>
+                            }
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Photograph 2</label>
+                            <input type="file" asp-for="Photograph2Upload" class="form-control" accept="image/*" />
+                             @{ var doc2 = Model?.Documents?.FirstOrDefault(d => d.DocumentName == "Photograph 2"); }
+                             @if(doc2 != null)
+                            {
+                                <div class="mt-1">
+                                    <small class="text-success"><i class="fas fa-check"></i> <a href="@doc2.FilePath" target="_blank" class="text-success text-decoration-none">View Photograph 2</a></small>
+                                </div>
+                            }
+                        </div>
+                        <div class="col-md-12">
+                            <label class="form-label">Copy of CNIC</label>
+                             <input type="file" asp-for="CNICUpload" class="form-control" accept="image/*,application/pdf" />
+                            @{ var docCNIC = Model?.Documents?.FirstOrDefault(d => d.DocumentName == "CNIC Copy"); }
+                            @if(docCNIC != null)
+                            {
+                                <div class="mt-1">
+                                    <small class="text-success"><i class="fas fa-check"></i> <a href="@docCNIC.FilePath" target="_blank" class="text-success text-decoration-none">View CNIC Copy</a></small>
+                                </div>
+                            }
+                        </div>
+                    </div>
+
+                    <div class="mb-4">
+                        <label class="form-label fw-bold">Application to Secretary DHAG (Write Content) <span class="text-danger">*</span></label>
+                        <textarea asp-for="ApplicationToSecretaryContent" class="form-control" rows="6" placeholder="Write your application here..."></textarea>
+                        <span asp-validation-for="ApplicationToSecretaryContent" class="text-danger small"></span>
+                        <div class="mt-2">
+                            <label class="form-label">Or Upload Scanned Application</label>
+                            <input type="file" asp-for="ApplicationToSecretaryUpload" class="form-control" accept="image/*,application/pdf" />
+                            @{ var docSec = Model?.Documents?.FirstOrDefault(d => d.DocumentName == "Application to Secretary"); }
+                            @if(docSec != null)
+                            {
+                                <div class="mt-1">
+                                    <small class="text-success"><i class="fas fa-check"></i> <a href="@docSec.FilePath" target="_blank" class="text-success text-decoration-none">View Application to Secretary</a></small>
+                                </div>
+                            }
+                        </div>
+                    </div>
+                    
+                     <div class="row g-3 mb-5 border-top pt-3">
+                         <div class="col-md-6">
+                            <label class="form-label">Applied Date</label>
+                            <input type="date" asp-for="AppliedDate" class="form-control" />
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Launching Date</label>
+                            <input type="date" asp-for="LaunchingDate" class="form-control" />
+                        </div>
+                    </div>
+
+                    <div class="d-flex justify-content-end gap-3 align-items-center">
+                        <div class="text-muted small me-auto">
+                            <i class="fas fa-info-circle me-1"></i> Saving as Draft lets you finish later. "Next Step" saves and moves to Dealer uploads.
+                        </div>
+                        <button type="submit" name="action" value="Draft" class="btn btn-warning rounded-pill px-4">
+                            <i class="fas fa-save me-2"></i> Save as Draft
+                        </button>
+                        <button type="submit" name="action" value="Next" class="btn btn-primary rounded-pill px-5 fw-bold">
+                            Next Step (Dealer Uploads) <i class="fas fa-arrow-right ms-2"></i>
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        function formatCNIC(input) {
+            console.log("Formatting CNIC in Application Form...");
+            let val = input.value.replace(/\D/g, ''); 
+            if (val.length > 5) {
+                val = val.substring(0, 5) + '-' + val.substring(5);
+            }
+            if (val.length > 13) {
+                val = val.substring(0, 13) + '-' + val.substring(13, 14);
+            }
+            input.value = val;
+        }
+
+        $(document).ready(function() {
+            console.log("Create Application form loaded successfully.");
+        });
+    </script>
+}

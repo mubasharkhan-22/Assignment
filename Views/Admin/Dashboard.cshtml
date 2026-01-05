@@ -1,0 +1,190 @@
+@{
+    ViewData["Title"] = "Enterprise Dashboard";
+    Layout = "~/Views/Shared/_DashboardLayout.cshtml";
+    var applications = ViewBag.Applications as List<Assignment.Models.NDCApplication>;
+}
+
+<div class="row mb-4">
+    <div class="col-12">
+        <h4 class="text-muted">System Overview</h4>
+    </div>
+</div>
+
+<div class="enterprise-theme dashboard-container p-0">
+    <div class="widget-grid">
+        <div class="dashboard-card">
+            <i class="fas fa-users card-icon"></i>
+            <h3>Total Users</h3>
+            <div class="card-stat">@ViewBag.TotalUsers</div>
+            <p><i class="fas fa-database"></i> Registered in system</p>
+        </div>
+        <div class="dashboard-card border-warning">
+            <i class="fas fa-user-clock card-icon"></i>
+            <h3>Pending Approvals</h3>
+            <div class="card-stat text-warning">@ViewBag.PendingApprovals</div>
+            <p>
+                <a href="@Url.Action("PendingApprovals", "Admin")" class="text-decoration-none text-warning">
+                    <i class="fas fa-arrow-right"></i> Review Now
+                </a>
+            </p>
+        </div>
+        <div class="dashboard-card">
+            <i class="fas fa-user-tie card-icon"></i>
+            <h3>Active Owners</h3>
+            <div class="card-stat text-info">@ViewBag.ActiveOwners</div>
+            <p><i class="fas fa-house-user"></i> Property Owners</p>
+        </div>
+        <div class="dashboard-card">
+            <i class="fas fa-handshake card-icon"></i>
+            <h3>Active Dealers</h3>
+            <div class="card-stat text-success">@ViewBag.ActiveDealers</div>
+            <p><i class="fas fa-check-circle"></i> Verified Dealers</p>
+        </div>
+    </div>
+</div>
+
+<div class="row mt-5">
+    <div class="col-12">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h4 class="text-muted mb-0"><i class="fas fa-exchange-alt me-2"></i> Recent File Transfer Applications</h4>
+            <span class="badge bg-info text-dark">@(applications?.Count ?? 0) Applications</span>
+        </div>
+        
+        <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
+            <div class="applications-grid-container" style="max-height: 500px; overflow-y: auto;">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="bg-light sticky-top">
+                        <tr class="text-primary-theme">
+                            <th class="ps-4">Owner Name</th>
+                            <th>Transferee Name</th>
+                            <th>Dealer</th>
+                            <th>Property Info</th>
+                            <th>Current Status</th>
+                            <th>Last Updated</th>
+                            <th class="text-end pe-4">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody class="text-dark">
+                        @if (applications != null && applications.Any())
+                        {
+                            foreach (var app in applications)
+                            {
+                                <tr>
+                                    <td class="ps-4">
+                                        <div class="d-flex align-items-center">
+                                            <div class="avatar-sm bg-primary rounded-circle me-2 d-flex align-items-center justify-content-center text-white fw-bold">
+                                                @(app.ApplicantName?.Substring(0, 1).ToUpper() ?? "U")
+                                            </div>
+                                            <div>
+                                                <div class="fw-bold">@app.ApplicantName</div>
+                                                <small class="text-muted">@app.ApplicantCNIC</small>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <div class="fw-semibold">@app.TransfereeName</div>
+                                        <small class="text-muted">@app.TransfereeCNIC</small>
+                                    </td>
+                                    <td>
+                                        @if (app.Dealer != null)
+                                        {
+                                            <span class="badge bg-success-soft text-success rounded-pill px-3">
+                                                <i class="fas fa-handshake me-1 small"></i> @app.Dealer.FullName
+                                            </span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-secondary rounded-pill px-3">Direct</span>
+                                        }
+                                    </td>
+                                    <td>
+                                        <div><strong>@app.FileType</strong> #@app.FileNumber</div>
+                                        <small class="text-muted">@app.Phase - @app.PlotSize</small>
+                                    </td>
+                                    <td>
+                                        @{
+                                            var statusClass = app.Status switch
+                                            {
+                                                Assignment.Models.Enums.ApplicationStatus.SubmittedToDealer => "bg-info-soft text-info",
+                                                Assignment.Models.Enums.ApplicationStatus.SubmittedToTransferBranch => "bg-warning-soft text-warning",
+                                                Assignment.Models.Enums.ApplicationStatus.DirectorateVerification => "bg-primary-soft text-primary",
+                                                Assignment.Models.Enums.ApplicationStatus.ChallanIssued => "bg-purple-soft text-purple",
+                                                Assignment.Models.Enums.ApplicationStatus.ChallanPaid => "bg-success-soft text-success",
+                                                Assignment.Models.Enums.ApplicationStatus.Approved => "bg-success text-white",
+                                                Assignment.Models.Enums.ApplicationStatus.Rejected => "bg-danger text-white",
+                                                _ => "bg-secondary-soft text-secondary"
+                                            };
+                                        }
+                                        <span class="badge @statusClass rounded-pill px-3">
+                                            @app.Status.ToString().Replace("SubmittedTo", "").Replace("Directorate", "Dir.")
+                                        </span>
+                                    </td>
+                                    <td class="text-muted">
+                                        <small>@((app.LastUpdated ?? app.CreatedDate).ToString("MMM dd, yyyy"))</small>
+                                    </td>
+                                    <td class="text-end pe-4">
+                                        <a href="@Url.Action("Details", "Branch", new { id = app.Id })" class="btn btn-sm btn-primary rounded-pill px-3">
+                                            <i class="fas fa-folder-open me-1"></i> Open
+                                        </a>
+                                    </td>
+                                </tr>
+                            }
+                        }
+                        else
+                        {
+                            <tr>
+                                <td colspan="7" class="text-center py-5">
+                                    <i class="fas fa-inbox fa-3x text-muted opacity-25 mb-3"></i>
+                                    <p class="text-muted mb-0">No applications submitted yet.</p>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .text-primary-theme { color: var(--text-primary) !important; }
+    .avatar-sm {
+        width: 36px;
+        height: 36px;
+        font-size: 0.85rem;
+    }
+    
+    .bg-success-soft { background-color: rgba(25, 135, 84, 0.1); }
+    .bg-info-soft { background-color: rgba(13, 202, 240, 0.1); }
+    .bg-warning-soft { background-color: rgba(255, 193, 7, 0.1); }
+    .bg-primary-soft { background-color: rgba(13, 110, 253, 0.1); }
+    .bg-purple-soft { background-color: rgba(111, 66, 193, 0.1); }
+    .bg-secondary-soft { background-color: rgba(108, 117, 125, 0.1); }
+    .bg-danger-soft { background-color: rgba(220, 53, 69, 0.1); }
+    
+    .text-purple { color: #6f42c1 !important; }
+    
+    .applications-grid-container {
+        scrollbar-width: thin;
+        scrollbar-color: rgba(0,0,0,0.2) transparent;
+    }
+    
+    .applications-grid-container::-webkit-scrollbar {
+        width: 8px;
+    }
+    
+    .applications-grid-container::-webkit-scrollbar-track {
+        background: transparent;
+    }
+    
+    .applications-grid-container::-webkit-scrollbar-thumb {
+        background-color: rgba(0,0,0,0.2);
+        border-radius: 10px;
+    }
+    
+    .sticky-top {
+        position: sticky;
+        top: 0;
+        z-index: 10;
+    }
+</style>

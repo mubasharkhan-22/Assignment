@@ -1,0 +1,113 @@
+@model IEnumerable<Assignment.Models.NDCApplication>
+@using Assignment.Models.Enums
+@{
+    ViewData["Title"] = "Department Clearances";
+    Layout = "~/Views/Shared/_DashboardLayout.cshtml";
+}
+
+<div class="row">
+    <div class="col-12">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <div>
+                <h3 class="fw-bold mb-0">Department Clearances</h3>
+                <p class="text-muted small">Monitor applications in clearance process across all departments.</p>
+            </div>
+            <span class="badge bg-primary-theme text-white rounded-pill px-3">@Model.Count() Applications</span>
+        </div>
+
+        @if (TempData["SuccessMessage"] != null)
+        {
+            <div class="alert alert-success alert-dismissible fade show" role="alert">
+                <i class="fas fa-check-circle me-2"></i> @TempData["SuccessMessage"]
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        }
+
+        <div class="dashboard-card p-0 overflow-hidden">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="bg-light">
+                        <tr>
+                            <th class="ps-4">Applicant</th>
+                            <th>Property</th>
+                            <th>Dealer</th>
+                            <th class="text-center">Clearance Status</th>
+                            <th class="text-end pe-4">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody class="text-dark">
+                        @if (Model != null && Model.Any())
+                        {
+                            foreach (var app in Model)
+                            {
+                                var allCleared = app.IsRecordCleared && app.IsLegalCleared && app.IsLandCleared && 
+                                                app.IsPlansCleared && app.IsBCCleared && app.IsFinanceCleared;
+                                var clearedCount = (app.IsRecordCleared ? 1 : 0) + (app.IsLegalCleared ? 1 : 0) + 
+                                                  (app.IsLandCleared ? 1 : 0) + (app.IsPlansCleared ? 1 : 0) + 
+                                                  (app.IsBCCleared ? 1 : 0) + (app.IsFinanceCleared ? 1 : 0);
+                                
+                                <tr>
+                                    <td class="ps-4">
+                                        <div class="fw-bold">@app.ApplicantName</div>
+                                        <small class="text-muted">@app.ApplicantCNIC</small>
+                                    </td>
+                                    <td>
+                                        <div class="fw-semibold">@app.FileType #@app.FileNumber</div>
+                                        <small class="text-muted">@app.Phase - @app.PlotSize</small>
+                                    </td>
+                                    <td>
+                                        @if (app.Dealer != null)
+                                        {
+                                            <span class="badge bg-success-soft text-success rounded-pill px-2 small">@app.Dealer.FullName</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-secondary rounded-pill px-2 small">Direct</span>
+                                        }
+                                    </td>
+                                    <td class="text-center">
+                                        <div class="d-flex justify-content-center align-items-center gap-1">
+                                            <i class="fas fa-circle @(app.IsRecordCleared ? "text-success" : "text-muted") small" title="Record"></i>
+                                            <i class="fas fa-circle @(app.IsLegalCleared ? "text-success" : "text-muted") small" title="Legal"></i>
+                                            <i class="fas fa-circle @(app.IsLandCleared ? "text-success" : "text-muted") small" title="Land"></i>
+                                            <i class="fas fa-circle @(app.IsPlansCleared ? "text-success" : "text-muted") small" title="Plans"></i>
+                                            <i class="fas fa-circle @(app.IsBCCleared ? "text-success" : "text-muted") small" title="BC"></i>
+                                            <i class="fas fa-circle @(app.IsFinanceCleared ? "text-success" : "text-muted") small" title="Finance"></i>
+                                        </div>
+                                        <small class="text-muted d-block mt-1">@clearedCount/6 Cleared</small>
+                                        @if (allCleared)
+                                        {
+                                            <span class="badge bg-success text-white rounded-pill px-2 small mt-1">
+                                                <i class="fas fa-check-double me-1"></i> All Clear
+                                            </span>
+                                        }
+                                    </td>
+                                    <td class="text-end pe-4">
+                                        <a href="@Url.Action("Details", "Branch", new { id = app.Id })" class="btn btn-sm btn-primary rounded-pill px-3">
+                                            <i class="fas fa-folder-open me-1"></i> View
+                                        </a>
+                                    </td>
+                                </tr>
+                            }
+                        }
+                        else
+                        {
+                            <tr>
+                                <td colspan="5" class="text-center py-5">
+                                    <i class="fas fa-inbox fa-3x text-muted opacity-25 mb-3"></i>
+                                    <p class="text-muted mb-0">No applications in clearance process.</p>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .bg-success-soft {
+        background-color: rgba(25, 135, 84, 0.1);
+    }
+</style>

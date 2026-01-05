@@ -110,12 +110,32 @@ namespace Assignment.Areas.Identity.Pages.Account
 
             if (ModelState.IsValid)
             {
-                // This doesn't count login failures towards account lockout
-                // To enable password failures to trigger account lockout, set lockoutOnFailure: true
+                var user = await _signInManager.UserManager.FindByEmailAsync(Input.Email);
+                if (user != null && !user.EmailConfirmed)
+                {
+                    ModelState.AddModelError(string.Empty, "Your account has not been activated by the admin yet. Please contact DHA Gujranwala for assistance.");
+                    return Page();
+                }
+
                 var result = await _signInManager.PasswordSignInAsync(Input.Email, Input.Password, Input.RememberMe, lockoutOnFailure: false);
                 if (result.Succeeded)
                 {
                     _logger.LogInformation("User logged in.");
+                    if (user != null && user.Portal_Id.HasValue)
+                    {
+                        switch ((PortalType)user.Portal_Id.Value)
+                        {
+                            case PortalType.SuperAdmin:
+                                return RedirectToAction("Dashboard", "Admin");
+                            case PortalType.Owner:
+                                return RedirectToAction("Dashboard", "Owner");
+                            case PortalType.Dealer:
+                                return RedirectToAction("Dashboard", "Dealer");
+                            case PortalType.Branch:
+                                return RedirectToAction("Dashboard", "Branch");
+                        }
+                    }
+
                     return LocalRedirect(returnUrl);
                 }
                 if (result.RequiresTwoFactor)

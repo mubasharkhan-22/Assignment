@@ -2,9 +2,54 @@
 @model AccessDeniedModel
 @{
     ViewData["Title"] = "Access denied";
+    Layout = null; 
 }
 
-<header>
-    <h1 class="text-danger">@ViewData["Title"]</h1>
-    <p class="text-danger">You do not have access to this resource.</p>
-</header>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Access Denied - DHA Assignment</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/auth.css" asp-append-version="true" />
+    <style>
+        body { 
+            background-color: #0f172a; 
+            color: #fff; 
+            display: flex; 
+            align-items: center; 
+            justify-content: center; 
+            height: 100vh; 
+            font-family: 'Inter', sans-serif;
+        }
+        .error-container {
+            text-align: center;
+            max-width: 500px;
+            padding: 2rem;
+        }
+        .error-code { font-size: 4rem; font-weight: 800; color: #ef4444; }
+        .error-message { font-size: 1.5rem; margin-bottom: 2rem; color: #94a3b8; }
+        .btn-custom {
+            background-color: #3b82f6;
+            color: white;
+            padding: 0.75rem 1.5rem;
+            border-radius: 0.5rem;
+            text-decoration: none;
+            transition: all 0.2s;
+        }
+        .btn-custom:hover { background-color: #2563eb; color: white; }
+    </style>
+</head>
+<body>
+    <div class="error-container">
+        <div class="error-code">403</div>
+        <h1 class="text-white mb-3">Access Denied</h1>
+        <p class="error-message">You do not have permission to access this resource.</p>
+        <div class="d-flex gap-3 justify-content-center">
+             <a href="/" class="btn-custom">Go Home</a>
+             <a href="/Identity/Account/Login" class="btn-custom bg-secondary">Login</a>
+        </div>
+    </div>
+</body>
+</html>

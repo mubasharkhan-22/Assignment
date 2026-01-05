@@ -1,0 +1,278 @@
+@using Microsoft.AspNetCore.Identity
+@inject SignInManager<ApplicationUser> SignInManager
+@inject UserManager<ApplicationUser> UserManager
+@{
+    string? controller = ViewContext.RouteData.Values["Controller"]?.ToString();
+    
+    var userObj = await UserManager.GetUserAsync(User);
+    var displayName = !string.IsNullOrEmpty(userObj?.FullName) ? userObj.FullName : userObj?.UserName;
+
+    string portal = "Owner"; 
+    if (userObj != null)
+    {
+        if (userObj.Portal_Id == (int)PortalType.Owner) portal = "Owner";
+        else if (userObj.Portal_Id == (int)PortalType.Dealer) portal = "Dealer";
+        else if (userObj.Portal_Id == (int)PortalType.Branch) portal = "Branch";
+        else if (userObj.Portal_Id == (int)PortalType.SuperAdmin) portal = "Admin";
+    }
+
+    string theme = "owner"; 
+    if (portal == "Dealer") theme = "dealer";
+    if (portal == "Branch") theme = "branch";
+    if (portal == "Admin") theme = "enterprise";
+}
+<!DOCTYPE html>
+<html lang="en" data-theme="@theme">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - DHA NDC</title>
+    <input type="hidden" id="UserPortalId" value="@userObj?.Portal_Id" />
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/dashboard.css" asp-append-version="true" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+</head>
+<body>
+    <div class="app-container">
+        <aside class="app-sidebar">
+            <div class="sidebar-header">
+                <i class="fas fa-landmark me-2"></i> DHA NDC
+            </div>
+            
+            <div class="sidebar-content">
+                @if (portal == "Admin")
+                {
+                    <div class="nav-category">Enterprise</div>
+                    <a href="@Url.Action("Dashboard", "Admin")" class="nav-link @(controller == "Admin" ? "active" : "")">
+                        <i class="fas fa-chart-line nav-icon"></i> Dashboard
+                    </a>
+                    
+                    <div class="nav-category">User Management</div>
+                    <a href="@Url.Action("PendingApprovals", "Admin")" class="nav-link @(ViewData["Title"]?.ToString() == "Pending Approvals" ? "active" : "")">
+                        <i class="fas fa-user-check nav-icon"></i> User Approvals
+                    </a>
+                    <a href="@Url.Action("AllUsers", "Admin")" class="nav-link @(ViewData["Title"]?.ToString() == "All Users" ? "active" : "")">
+                         <i class="fas fa-users-cog nav-icon"></i> All Users
+                    </a>
+                    <a href="@Url.Action("BranchUsers", "Admin")" class="nav-link @(ViewData["Title"]?.ToString() == "Branch Users" ? "active" : "")">
+                         <i class="fas fa-users-cog nav-icon"></i> Branch Users
+                    </a>
+                    <a href="@Url.Action("DealerAdmins", "Admin")" class="nav-link @(ViewData["Title"]?.ToString() == "Dealer Admins" ? "active" : "")">
+                         <i class="fas fa-user-tie nav-icon"></i> Dealer Admins
+                    </a>
+                    <a href="@Url.Action("DealerEmployees", "Admin")" class="nav-link @(ViewData["Title"]?.ToString() == "Dealer Employees" ? "active" : "")">
+                         <i class="fas fa-users-cog nav-icon"></i> Dealer Employees
+                    </a>
+
+                    <div class="nav-category">System Setup</div>
+                    <a href="@Url.Action("ManageBranches", "Admin")" class="nav-link @(ViewData["Title"]?.ToString() == "Manage Branches" ? "active" : "")">
+                        <i class="fas fa-building nav-icon"></i> Manage Branches
+                    </a>
+                    
+                    <div class="nav-category">System</div>
+                    <a href="#" class="nav-link">
+                        <i class="fas fa-server nav-icon"></i> Logs
+                    </a>
+                      <a href="#" class="nav-link">
+                        <i class="fas fa-cogs nav-icon"></i> Settings
+                    </a>
+                    
+                    <div class="nav-category">Account</div>
+                    <a href="@Url.Action("Index", "Profile")" class="nav-link @(controller == "Profile" ? "active" : "")">
+                        <i class="fas fa-user-circle nav-icon"></i> Profile
+                    </a>
+                }
+                else if (portal == "Owner")
+                {
+                    <div class="nav-category">Main</div>
+                    <a href="@Url.Action("Dashboard", "Owner")" class="nav-link @(controller == "Owner" ? "active" : "")">
+                        <i class="fas fa-home nav-icon"></i> Dashboard
+                    </a>
+                    
+                    <div class="nav-category">Applications</div>
+                    <a href="@Url.Action("NewApplication", "Owner")" class="nav-link @(ViewData["Title"]?.ToString() == "New NDC Application" ? "active" : "")">
+                        <i class="fas fa-plus-circle nav-icon"></i> New Application
+                    </a>
+                    <a href="@Url.Action("MyApplications", "Owner")" class="nav-link @(ViewData["Title"]?.ToString() == "My Applications" ? "active" : "")">
+                        <i class="fas fa-folder-open nav-icon"></i> My Applications
+                    </a>
+                    
+                    <div class="nav-category">Account</div>
+                    <a href="@Url.Action("Index", "Profile")" class="nav-link @(controller == "Profile" ? "active" : "")">
+                         <i class="fas fa-user-circle nav-icon"></i> Profile
+                    </a>
+                }
+                else if (portal == "Dealer")
+                {
+                     <div class="nav-category">Dealer Portal</div>
+                    <a href="@Url.Action("Dashboard", "Dealer")" class="nav-link @(controller == "Dealer" && ViewContext.RouteData.Values["Action"]?.ToString() == "Dashboard" ? "active" : "")">
+                        <i class="fas fa-chart-bar nav-icon"></i> Dashboard
+                    </a>
+                    
+                    <a href="@Url.Action("CreateApplicationSearch", "Dealer")" class="nav-link @(ViewContext.RouteData.Values["Action"]?.ToString().Contains("CreateApplication") == true ? "active" : "")">
+                         <i class="fas fa-plus-circle nav-icon"></i> New Application
+                    </a>
+
+                    <a href="@Url.Action("MyApplications", "Dealer")" class="nav-link @(controller == "Dealer" && ViewContext.RouteData.Values["Action"]?.ToString() == "MyApplications" ? "active" : "")">
+                        <i class="fas fa-clock nav-icon"></i> Pending NDC
+                    </a>
+
+                    @if (userObj?.UserType == 1) 
+                    {
+                        <a href="@Url.Action("PaymentChallans", "Dealer")" class="nav-link @(controller == "Dealer" && ViewContext.RouteData.Values["Action"]?.ToString() == "PaymentChallans" ? "active" : "")">
+                             <i class="fas fa-file-invoice-dollar nav-icon"></i> Payment Challans
+                        </a>
+                        <a href="@Url.Action("ConsentForms", "Dealer")" class="nav-link @(controller == "Dealer" && ViewContext.RouteData.Values["Action"]?.ToString() == "ConsentForms" ? "active" : "")">
+                            <i class="fas fa-file-signature nav-icon"></i> Consent Forms
+                        </a>
+                    }
+
+                    @if (User.Identity.IsAuthenticated)
+                    {
+                        var currentUser = await UserManager.GetUserAsync(User);
+                        if (currentUser?.UserType == 1) 
+                        {
+                            <div class="nav-category">Management</div>
+                            <a href="@Url.Action("ManageEmployees", "Dealer")" class="nav-link @(controller == "Dealer" && ViewContext.RouteData.Values["Action"]?.ToString() == "ManageEmployees" ? "active" : "")">
+                                <i class="fas fa-users nav-icon"></i> Manage Employees
+                            </a>
+                        }
+                    }
+
+                    <div class="nav-category">Account</div>
+                    <a href="@Url.Action("Index", "Profile")" class="nav-link @(controller == "Profile" ? "active" : "")">
+                        <i class="fas fa-user-circle nav-icon"></i> Profile
+                    </a>
+                }
+                else if (portal == "Branch")
+                {
+                    <div class="nav-category">Branch Operations</div>
+                    <a href="@Url.Action("Dashboard", "Branch")" class="nav-link @(controller == "Branch" && ViewContext.RouteData.Values["Action"]?.ToString() == "Dashboard" ? "active" : "")">
+                        <i class="fas fa-th-large nav-icon"></i> Dashboard
+                    </a>
+                     <div class="nav-category">Application Desk</div>
+                    <a href="@Url.Action("IncomingRequests", "Branch")" class="nav-link @(controller == "Branch" && ViewContext.RouteData.Values["Action"]?.ToString() == "IncomingRequests" ? "active" : "")">
+                        <i class="fas fa-inbox nav-icon"></i> Incoming Requests
+                    </a>
+
+                    @if (ViewBag.BranchName != null && ViewBag.BranchName.Contains("Transfer"))
+                    {
+                        <a href="@Url.Action("DepartmentClearances", "Branch")" class="nav-link @(controller == "Branch" && ViewContext.RouteData.Values["Action"]?.ToString() == "DepartmentClearances" ? "active" : "")">
+                            <i class="fas fa-building nav-icon"></i> Department Clearances
+                        </a>
+                        <a href="#" class="nav-link">
+                            <i class="fas fa-file-export nav-icon"></i> File Transfer
+                        </a>
+                    }
+                    else if (ViewBag.BranchName != null && ViewBag.BranchName.Contains("Plan"))
+                    {
+                        <a href="#" class="nav-link">
+                            <i class="fas fa-map nav-icon"></i> Town Planning Review
+                        </a>
+                        <a href="#" class="nav-link">
+                            <i class="fas fa-drafting-pencil nav-icon"></i> Layout Verification
+                        </a>
+                        <a href="#" class="nav-link">
+                            <i class="fas fa-clipboard-check nav-icon"></i> Bye-Laws Audit
+                        </a>
+                    }
+                    else
+                    {
+                         <a href="#" class="nav-link">
+                            <i class="fas fa-tasks nav-icon"></i> Branch Tasks
+                        </a>
+                    }
+
+                    <div class="nav-category">Account</div>
+                    <a href="@Url.Action("Index", "Profile")" class="nav-link @(controller == "Profile" ? "active" : "")">
+                        <i class="fas fa-user-circle nav-icon"></i> Profile
+                    </a>
+                }
+            </div>
+
+            <div class="sidebar-footer">
+                <div class="user-profile">
+                    <div class="user-avatar text-white">
+                        @(displayName?.Substring(0, 1).ToUpper() ?? "U")
+                    </div>
+                    <div class="user-info">
+                        <div class="fw-bold text-truncate" style="max-width: 150px;">@displayName</div>
+                        <div class="user-role">@portal Portal</div>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <main class="app-main">
+            <header class="app-header">
+                <div class="header-title">
+                    <h1>@ViewData["Title"]</h1>
+                </div>
+                
+                <div class="header-actions">
+                    <div class="dropdown">
+                        <button class="icon-btn position-relative" type="button" id="dropdownMenuButton1" data-bs-toggle="dropdown" aria-expanded="false">
+                            <i class="fas fa-bell"></i>
+                            <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger notification-badge d-none">
+                                0
+                                <span class="visually-hidden">unread messages</span>
+                            </span>
+                        </button>
+                        <div class="dropdown-menu dropdown-menu-end notification-dropdown" aria-labelledby="dropdownMenuButton1">
+                            <div class="dropdown-header">
+                                <h6>Notifications <span class="badge bg-secondary">New</span></h6>
+                            </div>
+                            <div class="list-group list-group-flush">
+                            </div>
+                            <a href="@Url.Action("Index", "Notifications")" class="dropdown-item text-center small py-2 text-muted border-top">View all notifications</a>
+                        </div>
+                    </div>
+
+                    <div class="dropdown">
+                        <button class="icon-btn" type="button" id="dropdownMenuSettings" data-bs-toggle="dropdown" aria-expanded="false">
+                            <i class="fas fa-cog"></i>
+                        </button>
+                        <ul class="dropdown-menu dropdown-menu-end settings-dropdown" aria-labelledby="dropdownMenuSettings">
+                            <li class="px-3 py-2">
+                                <span class="d-block fw-bold text-truncate">@displayName</span>
+                                <small class="text-muted">@userObj?.Email</small>
+                            </li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li>
+                                <a class="dropdown-item" href="@Url.Action("Index", "Profile")">
+                                    <i class="fas fa-user-circle me-2 text-secondary"></i> My Profile
+                                </a>
+                            </li>
+                             <li>
+                                <a class="dropdown-item" href="#">
+                                    <i class="fas fa-life-ring me-2 text-secondary"></i> Help Center
+                                </a>
+                            </li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li>
+                                <form class="form-inline" asp-area="Identity" asp-page="/Account/Logout" asp-route-returnUrl="@Url.Action("Index", "Home", new { area = "" })">
+                                    <button type="submit" class="dropdown-item text-danger">
+                                        <i class="fas fa-sign-out-alt me-2"></i> Logout
+                                    </button>
+                                </form>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </header>
+            
+            <div class="app-content">
+                @RenderBody()
+            </div>
+        </main>
+    </div>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    <script src="~/js/signalr.min.js"></script>
+    <script src="~/js/dashboard.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

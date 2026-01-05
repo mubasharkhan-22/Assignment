@@ -1,0 +1,371 @@
+@model Assignment.Models.NDCApplication
+@using Assignment.Models.Enums
+@{
+    ViewData["Title"] = "Process Application";
+    Layout = "~/Views/Shared/_DashboardLayout.cshtml";
+}
+
+<div class="row">
+    <div class="col-12 mb-4">
+        <a asp-action="IncomingRequests" class="btn btn-sm btn-link text-decoration-none p-0 text-muted">
+            <i class="fas fa-arrow-left me-1"></i> Back to Incoming Requests
+        </a>
+        <h3 class="fw-bold mt-2">Process Application #@Model.Id</h3>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-lg-8">
+        <div class="dashboard-card p-4 mb-4">
+            <h5 class="fw-bold mb-4 border-bottom pb-2">File Information</h5>
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <label class="text-muted smaller d-block">Applicant Name</label>
+                    <div class="fw-bold">@Model.ApplicantName</div>
+                </div>
+                <div class="col-md-6">
+                    <label class="text-muted smaller d-block">CNIC</label>
+                    <div class="fw-bold">@Model.ApplicantCNIC</div>
+                </div>
+                <div class="col-md-6">
+                    <label class="text-muted smaller d-block">Property Type</label>
+                    <div class="fw-bold">@Model.FileType (@Model.PlotSize)</div>
+                </div>
+                <div class="col-md-6">
+                    <label class="text-muted smaller d-block">File/Plot Number</label>
+                    <div class="fw-bold">@Model.FileNumber</div>
+                </div>
+                <div class="col-md-6">
+                    <label class="text-muted smaller d-block">Transferee Name</label>
+                    <div class="fw-bold text-primary">@Model.TransfereeName</div>
+                </div>
+                <div class="col-md-6">
+                    <label class="text-muted smaller d-block">Transferee CNIC</label>
+                    <div class="fw-bold">@Model.TransfereeCNIC</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="dashboard-card p-4">
+            <h5 class="fw-bold mb-4 border-bottom pb-2">Attachment Verification</h5>
+            <div class="table-responsive">
+                <table class="table table-sm align-middle">
+                    <thead class="bg-light">
+                        <tr>
+                            <th>Document Name</th>
+                            <th>Status</th>
+                            <th class="text-end">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody class="text-dark">
+                        <tr>
+                            <td>NDC Application Form</td>
+                            <td><span class="badge bg-success-subtle text-success">Submitted</span></td>
+                            <td class="text-end"><button class="btn btn-xs btn-outline-primary rounded-pill">View</button></td>
+                        </tr>
+                        @if (!string.IsNullOrEmpty(Model.ChallanFilePath))
+                        {
+                            <tr>
+                                <td>Payment Challan Form</td>
+                                <td><span class="badge bg-success-subtle text-success">Uploaded</span></td>
+                                <td class="text-end"><a href="/@Model.ChallanFilePath" target="_blank" class="btn btn-xs btn-outline-primary rounded-pill">View</a></td>
+                            </tr>
+                        }
+                        
+                        @foreach (var doc in Model.Documents)
+                        {
+                            <tr>
+                                <td>@doc.DocumentName</td>
+                                <td><span class="badge bg-success-subtle text-success">Attached</span></td>
+                                <td class="text-end"><a href="@doc.FilePath" target="_blank" class="btn btn-xs btn-outline-primary rounded-pill">View</a></td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <div class="dashboard-card p-4 sticky-top" style="top: 100px;">
+            <h5 class="fw-bold mb-4">Verification & Clearance</h5>
+            
+            @if (TempData["ErrorMessage"] != null)
+            {
+                <div class="alert alert-danger smaller p-2 mb-3">
+                    <i class="fas fa-exclamation-circle me-1"></i> @TempData["ErrorMessage"]
+                </div>
+            }
+
+            @if (Model.Status == ApplicationStatus.PendingClearance || Model.Status == ApplicationStatus.DirectorateVerification)
+            {
+                <div class="clearance-checklist mb-4">
+                    <div class="small text-muted mb-3 fw-bold">DEPARTMENTAL CLEARANCES</div>
+                    
+                    <div class="clearance-item d-flex justify-content-between align-items-center mb-2 p-2 rounded @(Model.IsRecordCleared ? "bg-success-soft" : "bg-light")">
+                        <div class="d-flex align-items-center">
+                            <i class="fas @(Model.IsRecordCleared ? "fa-check-circle text-success" : "fa-circle text-muted") me-2"></i>
+                            <span class="small">Record Branch</span>
+                        </div>
+                        <span class="badge @(Model.IsRecordCleared ? "bg-success" : "bg-secondary") rounded-pill px-2 small">
+                            @(Model.IsRecordCleared ? "Cleared" : "Pending")
+                        </span>
+                    </div>
+
+                    <div class="clearance-item d-flex justify-content-between align-items-center mb-2 p-2 rounded @(Model.IsLegalCleared ? "bg-success-soft" : "bg-light")">
+                        <div class="d-flex align-items-center">
+                            <i class="fas @(Model.IsLegalCleared ? "fa-check-circle text-success" : "fa-circle text-muted") me-2"></i>
+                            <span class="small">Legal Branch</span>
+                        </div>
+                        <span class="badge @(Model.IsLegalCleared ? "bg-success" : "bg-secondary") rounded-pill px-2 small">
+                            @(Model.IsLegalCleared ? "Cleared" : "Pending")
+                        </span>
+                    </div>
+
+                    <div class="clearance-item d-flex justify-content-between align-items-center mb-2 p-2 rounded @(Model.IsLandCleared ? "bg-success-soft" : "bg-light")">
+                        <div class="d-flex align-items-center">
+                            <i class="fas @(Model.IsLandCleared ? "fa-check-circle text-success" : "fa-circle text-muted") me-2"></i>
+                            <span class="small">Land Branch</span>
+                        </div>
+                        <span class="badge @(Model.IsLandCleared ? "bg-success" : "bg-secondary") rounded-pill px-2 small">
+                            @(Model.IsLandCleared ? "Cleared" : "Pending")
+                        </span>
+                    </div>
+
+                    <div class="clearance-item d-flex justify-content-between align-items-center mb-2 p-2 rounded @(Model.IsPlansCleared ? "bg-success-soft" : "bg-light")">
+                        <div class="d-flex align-items-center">
+                            <i class="fas @(Model.IsPlansCleared ? "fa-check-circle text-success" : "fa-circle text-muted") me-2"></i>
+                            <span class="small">Plans Dte</span>
+                        </div>
+                        <span class="badge @(Model.IsPlansCleared ? "bg-success" : "bg-secondary") rounded-pill px-2 small">
+                            @(Model.IsPlansCleared ? "Cleared" : "Pending")
+                        </span>
+                    </div>
+
+                    <div class="clearance-item d-flex justify-content-between align-items-center mb-2 p-2 rounded @(Model.IsBCCleared ? "bg-success-soft" : "bg-light")">
+                        <div class="d-flex align-items-center">
+                            <i class="fas @(Model.IsBCCleared ? "fa-check-circle text-success" : "fa-circle text-muted") me-2"></i>
+                            <span class="small">BC Branch</span>
+                        </div>
+                        <span class="badge @(Model.IsBCCleared ? "bg-success" : "bg-secondary") rounded-pill px-2 small">
+                            @(Model.IsBCCleared ? "Cleared" : "Pending")
+                        </span>
+                    </div>
+
+                    <div class="clearance-item d-flex justify-content-between align-items-center mb-2 p-2 rounded @(Model.IsFinanceCleared ? "bg-success-soft" : "bg-light")">
+                        <div class="d-flex align-items-center">
+                            <i class="fas @(Model.IsFinanceCleared ? "fa-check-circle text-success" : "fa-circle text-muted") me-2"></i>
+                            <span class="small">Finance Branch</span>
+                        </div>
+                        <span class="badge @(Model.IsFinanceCleared ? "bg-success" : "bg-secondary") rounded-pill px-2 small">
+                            @(Model.IsFinanceCleared ? "Cleared" : "Pending")
+                        </span>
+                    </div>
+                </div>
+            }
+
+            <div class="card-footer bg-light p-4">
+                @if (ViewBag.BranchName != null && ViewBag.BranchName.Contains("Transfer"))
+                {
+                    @if (Model.Status == ApplicationStatus.SubmittedToTransferBranch)
+                    {
+                        <h5 class="fw-bold mb-3">Step 3: Branch Verification</h5>
+                        <form asp-action="ForwardForClearance" id="transferForm">
+                            <input type="hidden" name="applicationId" value="@Model.Id" />
+                            <div class="mb-3">
+                                <div class="form-check mb-2">
+                                    <input class="form-check-input verify-check" type="checkbox" id="check1" required>
+                                    <label class="form-check-label" for="check1">All mandatory documents are attached and legible.</label>
+                                </div>
+                                <div class="form-check mb-2">
+                                    <input class="form-check-input verify-check" type="checkbox" id="check2" required>
+                                    <label class="form-check-label" for="check2">Applicant information matches the uploaded CNIC.</label>
+                                </div>
+                                <div class="form-check mb-2">
+                                    <input class="form-check-input verify-check" type="checkbox" id="check3" required>
+                                    <label class="form-check-label" for="check3">Property details follow the prescribed format.</label>
+                                </div>
+                            </div>
+                            <div id="validationError" class="text-danger small mb-3 d-none">Please verify all checklist items before forwarding.</div>
+                            <button type="submit" class="btn btn-primary-theme px-5 py-2 rounded-pill">
+                                <i class="fas fa-share-square me-2"></i> Forward for Clearance
+                            </button>
+                        </form>
+                    }
+                    else if (Model.Status == ApplicationStatus.PendingClearance || Model.Status == ApplicationStatus.DirectorateVerification)
+                    {
+                        <h5 class="fw-bold mb-3"><i class="fas fa-tasks me-2"></i> Transfer Branch Final Processing</h5>
+                        
+                        @if (ViewBag.AllClearancesComplete == true)
+                        {
+                            <div class="alert alert-success border-0 mb-4">
+                                <i class="fas fa-check-circle me-2"></i> All departmental clearances are complete. You can proceed with Steps 5 & 6.
+                            </div>
+
+                            @if (Model.Status != ApplicationStatus.ChallanIssued && Model.Status != ApplicationStatus.ChallanPaid && Model.Status != ApplicationStatus.Approved)
+                            {
+                                <div class="mb-4 p-3 border rounded">
+                                    <div class="d-flex align-items-center mb-2">
+                                        <span class="badge bg-primary rounded-circle me-2">5</span>
+                                        <h6 class="mb-0 fw-bold">Issue Challan</h6>
+                                    </div>
+                                    <p class="small text-muted mb-3">All departments have cleared. Issue challan to the owner.</p>
+                                    <form asp-action="ProcessStep5" method="post" class="d-inline">
+                                        <input type="hidden" name="applicationId" value="@Model.Id" />
+                                        <button type="submit" class="btn btn-success rounded-pill px-4">
+                                            <i class="fas fa-file-invoice-dollar me-2"></i> Issue Challan & Notify Owner
+                                        </button>
+                                    </form>
+                                </div>
+                            }
+
+                            @if (Model.Status == ApplicationStatus.ChallanIssued || Model.Status == ApplicationStatus.ChallanPaid)
+                            {
+                                <div class="mb-4 p-3 border rounded">
+                                    <div class="d-flex align-items-center mb-2">
+                                        <span class="badge bg-primary rounded-circle me-2">6</span>
+                                        <h6 class="mb-0 fw-bold">Final Approval</h6>
+                                    </div>
+                                    @if (Model.IsChallanPaid)
+                                    {
+                                        <p class="small text-success mb-3"><i class="fas fa-check-circle me-1"></i> Challan has been paid. Ready for final approval.</p>
+                                        <form asp-action="ProcessStep6" method="post" class="d-inline">
+                                            <input type="hidden" name="applicationId" value="@Model.Id" />
+                                            <button type="submit" class="btn btn-primary rounded-pill px-4">
+                                                <i class="fas fa-check-double me-2"></i> Approve Application
+                                            </button>
+                                        </form>
+                                    }
+                                    else
+                                    {
+                                        <p class="small text-warning mb-0"><i class="fas fa-clock me-1"></i> Waiting for challan payment from owner.</p>
+                                    }
+                                </div>
+                            }
+
+                            @if (Model.Status == ApplicationStatus.Approved)
+                            {
+                                <div class="alert alert-success border-0">
+                                    <i class="fas fa-check-circle me-2"></i> Application has been approved successfully.
+                                </div>
+                            }
+                        }
+                        else
+                        {
+                            <div class="alert alert-warning border-0">
+                                <i class="fas fa-exclamation-triangle me-2"></i> Cannot proceed with Steps 5 & 6. Waiting for all departmental clearances to complete.
+                            </div>
+                            <p class="small text-muted mb-0">Please check the "Verification & Clearance" section to see which departments are still pending.</p>
+                        }
+                    }
+                }
+                else if (ViewBag.BranchName != null && ViewBag.BranchName.Contains("Plan"))
+                {
+                    <h5 class="fw-bold mb-3"><i class="fas fa-tasks me-2"></i> Plans Dte Verification Workflow</h5>
+                    <div class="small text-muted mb-4">Please follow the 4-point verification process:</div>
+                    
+                    <form asp-action="ClearByPlansDte" id="plansForm">
+                        <input type="hidden" name="applicationId" value="@Model.Id" />
+                        
+                        <div class="verification-steps mb-4">
+                            <div class="d-flex mb-3">
+                                <div class="me-3"><span class="badge bg-primary rounded-circle">1</span></div>
+                                <div>
+                                    <div class="fw-bold">Basic Forms & Related Docs</div>
+                                    <div class="small text-muted">Checked and verified as per attachment list.</div>
+                                </div>
+                            </div>
+
+                            <div class="d-flex mb-3">
+                                <div class="me-3"><span class="badge bg-primary rounded-circle">2</span></div>
+                                <div class="flex-grow-1">
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" name="completionCertificate" id="checkPlans" value="true" required>
+                                        <label class="form-check-label fw-bold" for="checkPlans">
+                                            Completion Certificate Verified
+                                        </label>
+                                        <div class="small text-muted">Tick to confirm certificate is completed in all respects.</div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="d-flex mb-3">
+                                <div class="me-3"><span class="badge bg-primary rounded-circle">3</span></div>
+                                <div>
+                                    <div class="fw-bold">Correction Required?</div>
+                                    <div class="small text-muted mb-2">Send back to owner if any issues found.</div>
+                                    <button type="button" class="btn btn-sm btn-outline-danger rounded-pill px-3" data-bs-toggle="modal" data-bs-target="#rejectionModal">
+                                        <i class="fas fa-times-circle me-1"></i> Send back for Correction
+                                    </button>
+                                </div>
+                            </div>
+
+                            <hr class="my-4">
+
+                            <div class="d-grid">
+                                <button type="submit" class="btn btn-success py-2 rounded-pill shadow-sm">
+                                    <i class="fas fa-check-double me-2"></i> 4. Save & Send back to Transfer Br
+                                </button>
+                                <div class="text-center small text-muted mt-2">Send back to T&R Dte for final processing.</div>
+                            </div>
+                        </div>
+                    </form>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="rejectionModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content border-0 shadow">
+            <div class="modal-header bg-danger text-white">
+                <h5 class="modal-title"><i class="fas fa-exclamation-triangle me-2"></i> Send Back for Correction</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <form asp-action="RejectByDepartment">
+                <div class="modal-body">
+                    <input type="hidden" name="applicationId" value="@Model.Id" />
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Reason for Rejection / Correction</label>
+                        <textarea name="reason" class="form-control" rows="4" placeholder="Describe what is missing or incorrect... " required></textarea>
+                        <div class="small text-muted mt-2">Owner will receive a notification with this reason.</div>
+                    </div>
+                </div>
+                <div class="modal-footer bg-light">
+                    <button type="button" class="btn btn-secondary rounded-pill px-4" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-danger rounded-pill px-4">Send to Owner</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <style>
+        .bg-success-soft {
+            background-color: rgba(25, 135, 84, 0.1);
+        }
+        .clearance-item {
+            transition: all 0.2s ease;
+        }
+        .clearance-item:hover {
+            transform: translateX(3px);
+        }
+    </style>
+    
+    <script>
+
+        document.querySelectorAll('.form-check-input').forEach(cb => {
+            cb.addEventListener('change', function() {
+                if (this.checked) {
+                    this.classList.remove('is-invalid');
+                    const allChecked = Array.from(document.querySelectorAll('input[type="checkbox"][required]')).every(c => c.checked);
+                    if (allChecked) {
+                        document.getElementById('validationError').classList.add('d-none');
+                    }
+                }
+            });
+        });
+    </script>
+}

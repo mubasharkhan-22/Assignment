@@ -1,0 +1,129 @@
+@model List<Assignment.Models.NDCApplication>
+@{
+    ViewData["Title"] = "Pending NDC Applications";
+    Layout = "~/Views/Shared/_DashboardLayout.cshtml";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2 class="text-primary-theme">Pending NDC Applications</h2>
+</div>
+
+<div class="card dashboard-card p-0 overflow-hidden">
+    <div class="table-responsive">
+        <table class="table table-hover mb-0 align-middle">
+            <thead class="bg-light bg-opacity-10 text-primary-theme">
+                <tr>
+                    <th scope="col" class="ps-4">Property Owner</th>
+                    <th scope="col">Property Info</th>
+                    <th scope="col">Transferee</th>
+                    @if (ViewBag.IsDealerAdmin == true)
+                    {
+                        <th scope="col">Assigned To</th>
+                    }
+                    <th scope="col">Submitted On</th>
+                    <th scope="col" class="text-end pe-4">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (Model != null && Model.Count > 0)
+                {
+                    foreach (var item in Model)
+                    {
+                        <tr>
+                            <td class="ps-4">
+                                <div class="fw-bold">@(!string.IsNullOrEmpty(item.User.FullName) ? item.User.FullName : item.User.UserName)</div>
+                                <small class="text-muted">CNIC: @item.User.CNIC</small>
+                            </td>
+                            <td>
+                                <div class="fw-bold">@item.FileNumber</div>
+                                <small class="text-muted">@item.PlotSize @item.Phase</small>
+                            </td>
+                            <td>
+                                <div class="fw-bold">@item.TransfereeName</div>
+                                <small class="text-muted">CNIC: @item.TransfereeCNIC</small>
+                            </td>
+                            @if (ViewBag.IsDealerAdmin == true)
+                            {
+                                <td>
+                                    <select class="form-select form-select-sm assign-dropdown" data-app-id="@item.Id">
+                                        <option value="">Unassigned</option>
+                                        @if (ViewBag.DealerEmployees != null)
+                                        {
+                                            foreach (var emp in ViewBag.DealerEmployees)
+                                            {
+                                                if (item.AssignedToUserId == emp.Id)
+                                                {
+                                                    <option value="@emp.Id" selected>@emp.FullName</option>
+                                                }
+                                                else
+                                                {
+                                                    <option value="@emp.Id">@emp.FullName</option>
+                                                }
+                                            }
+                                        }
+                                    </select>
+                                </td>
+                            }
+                            <td>
+                                <div class="text-muted">@item.SubmissionDate?.ToString("MMM dd, yyyy")</div>
+                                <small class="text-muted">@item.SubmissionDate?.ToString("HH:mm")</small>
+                            </td>
+                            <td class="text-end pe-4">
+                                <a href="@Url.Action("Details", "Dealer", new { id = item.Id })" class="btn btn-sm btn-outline-success rounded-pill px-3">
+                                    <i class="fas fa-search me-1"></i> Review
+                                </a>
+                            </td>
+                        </tr>
+                    }
+                }
+                else
+                {
+                    <tr>
+                        <td colspan="@(ViewBag.IsDealerAdmin == true ? 6 : 5)" class="text-center py-5">
+                            <i class="fas fa-inbox fa-3x mb-3 d-block text-muted opacity-25"></i>
+                            <div class="h5 text-muted">No pending NDC applications.</div>
+                            <p class="text-muted small">When owners submit NDCs to you, they will appear here.</p>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<style>
+    .text-primary-theme { color: var(--text-primary) !important; }
+    .table-hover tbody tr:hover { background-color: rgba(22, 163, 74, 0.03); }
+    .table thead th { font-weight: 600; text-transform: uppercase; font-size: 0.75rem; letter-spacing: 0.05em; border-bottom: 2px solid var(--border-color); }
+</style>
+
+@section Scripts {
+    <script>
+        $(document).ready(function() {
+            $('.assign-dropdown').change(function() {
+                var appId = $(this).data('app-id');
+                var employeeId = $(this).val();
+                
+                $.ajax({
+                    url: '@Url.Action("AssignApplication", "Dealer")',
+                    type: 'POST',
+                    data: {
+                        applicationId: appId,
+                        employeeId: employeeId,
+                        __RequestVerificationToken: $('input[name="__RequestVerificationToken"]').val()
+                    },
+                    success: function(response) {
+                        if (response.success) {
+                            alert('Application assigned successfully');
+                        } else {
+                            alert(response.message || 'Failed to assign application');
+                        }
+                    },
+                    error: function() {
+                        alert('An error occurred while assigning the application');
+                    }
+                });
+            });
+        });
+    </script>
+}

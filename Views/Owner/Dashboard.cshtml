@@ -1,0 +1,66 @@
+@{
+    ViewData["Title"] = "Owner Dashboard";
+    Layout = "~/Views/Shared/_DashboardLayout.cshtml";
+}
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="text-white">Owner Dashboard</h2>
+        <a href="@Url.Action("NewApplication", "Owner")" class="btn btn-primary">
+            <i class="fas fa-plus me-2"></i> Start New Application
+        </a>
+    </div>
+
+    <div class="widget-grid">
+        <div class="dashboard-card" onclick="location.href='@Url.Action("MyApplications", "Owner", new { filter = "Draft" })'" style="cursor: pointer;">
+            <div class="card-icon-bg"><i class="fas fa-file-edit"></i></div>
+            <div class="card-label">Draft Applications</div>
+            <div class="card-value text-warning">@ViewData["DraftCount"]</div>
+            <div class="card-trend">
+                <i class="fas fa-pen me-1"></i> Incomplete
+            </div>
+        </div>
+
+        <div class="dashboard-card border-info" onclick="location.href='@Url.Action("MyApplications", "Owner", new { filter = "SubmittedToDealer" })'" style="cursor: pointer;">
+            <div class="card-icon-bg"><i class="fas fa-user-clock"></i></div>
+            <div class="card-label">Awaiting Dealer</div>
+            <div class="card-value text-info">@ViewData["AwaitingDealerCount"]</div>
+            <div class="card-trend">
+                <i class="fas fa-clock me-1"></i> Dealer Review Pending
+            </div>
+        </div>
+
+        <div class="dashboard-card border-primary" onclick="location.href='@Url.Action("MyApplications", "Owner", new { filter = "SubmittedToTransferBranch" })'" style="cursor: pointer;">
+            <div class="card-icon-bg"><i class="fas fa-building"></i></div>
+            <div class="card-label">Pending Branch</div>
+            <div class="card-value text-primary">@ViewData["PendingBranchCount"]</div>
+            <div class="card-trend">
+                <i class="fas fa-hourglass-half me-1"></i> Processing at Branch
+            </div>
+        </div>
+
+        <div class="dashboard-card border-success" onclick="location.href='@Url.Action("MyApplications", "Owner", new { filter = "Clearance" })'" style="cursor: pointer;">
+            <div class="card-icon-bg"><i class="fas fa-share-nodes"></i></div>
+            <div class="card-label">In Clearance</div>
+            <div class="card-value text-success">@ViewData["PendingClearanceCount"]</div>
+            <div class="card-trend">
+                <i class="fas fa-building-circle-check me-1"></i> Dept. Verification
+            </div>
+        </div>
+
+        <div class="dashboard-card" onclick="location.href='@Url.Action("MyApplications", "Owner", new { filter = "Paid" })'" style="cursor: pointer;">
+            <div class="card-icon-bg"><i class="fas fa-receipt"></i></div>
+            <div class="card-label">Challans Paid</div>
+            <div class="card-value text-success">@ViewData["ChallanPaidCount"]</div>
+            <div class="card-trend">
+                <i class="fas fa-check-circle me-1"></i> Verified Payments
+            </div>
+        </div>
+        <div class="dashboard-card border-light" onclick="location.href='@Url.Action("MyApplications", "Owner")'" style="cursor: pointer;">
+            <div class="card-icon-bg"><i class="fas fa-layer-group"></i></div>
+            <div class="card-label">Total Applications</div>
+            <div class="card-value text-white">@ViewData["TotalApplicationsCount"]</div>
+            <div class="card-trend">
+                <i class="fas fa-history me-1"></i> All Time
+            </div>
+        </div>
+    </div>

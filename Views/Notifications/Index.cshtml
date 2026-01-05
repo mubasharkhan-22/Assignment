@@ -1,0 +1,95 @@
+@model List<Assignment.Models.Notification>
+@{
+    ViewData["Title"] = "Notification History";
+    Layout = "~/Views/Shared/_DashboardLayout.cshtml";
+}
+
+<div class="notifications-page">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="text-primary-theme"><i class="fas fa-bell me-2"></i> Notification History</h2>
+        
+        @if (Model.Any(n => !n.IsRead))
+        {
+            <form asp-action="MarkAllAsRead" method="post">
+                <button type="submit" class="btn btn-outline-primary btn-sm rounded-pill px-3">
+                    <i class="fas fa-check-double me-1"></i> Mark all as read
+                </button>
+            </form>
+        }
+    </div>
+
+    <div class="card dashboard-card p-0 overflow-hidden">
+        <div class="list-group list-group-flush">
+            @if (Model != null && Model.Count > 0)
+            {
+                foreach (var item in Model)
+                {
+                    <div class="list-group-item p-4 @(item.IsRead ? "bg-transparent opacity-75" : "bg-primary-subtle border-start border-4 border-primary")">
+                        <div class="d-flex justify-content-between align-items-start">
+                            <div>
+                                <div class="h6 mb-1 @(item.IsRead ? "text-muted" : "text-primary-theme fw-bold")">
+                                    @item.Message
+                                </div>
+                                <div class="text-muted small d-flex align-items-center">
+                                    <i class="far fa-clock me-1"></i> @item.CreatedAt.ToString("MMM dd, yyyy HH:mm")
+                                    @if (item.NDCApplicationId.HasValue)
+                                    {
+                                        <span class="mx-2">•</span>
+                                        int portalId = ViewBag.PortalId ?? 1;
+                                        if (portalId == 1) 
+                                        {
+                                            <a href="@Url.Action("MyApplications", "Owner")#app-@item.NDCApplicationId" class="text-info text-decoration-none">
+                                                View Application #@item.NDCApplicationId
+                                            </a>
+                                        }
+                                        else if (portalId == (int)Assignment.Models.PortalType.Dealer) 
+                                        {
+                                            if (item.NDCApplication?.Status == Assignment.Models.Enums.ApplicationStatus.SubmittedToDealer)
+                                            {
+                                                <a href="@Url.Action("Details", "Dealer", new { id = item.NDCApplicationId })" class="text-primary-theme text-decoration-none fw-bold">
+                                                    Review Application #@item.NDCApplicationId
+                                                </a>
+                                            }
+                                            else
+                                            {
+                                                <span class="text-muted">
+                                                    <i class="fas fa-check-circle me-1"></i> Application #@item.NDCApplicationId (Processed)
+                                                </span>
+                                            }
+                                        }
+                                    }
+                                </div>
+                            </div>
+                            @if (!item.IsRead)
+                            {
+                                <span class="badge bg-primary rounded-pill">New</span>
+                            }
+                        </div>
+                    </div>
+                }
+            }
+            else
+            {
+                <div class="text-center py-5">
+                    <i class="fas fa-bell-slash fa-4x mb-3 text-muted opacity-25"></i>
+                    <div class="h5 text-muted">No notifications yet.</div>
+                    <p class="text-muted small">Notifications about your applications will appear here.</p>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+<style>
+    .text-primary-theme { color: var(--text-primary) !important; }
+    .notifications-page .list-group-item {
+        transition: background-color 0.2s;
+        border-bottom-color: var(--border-color);
+    }
+    .notifications-page .list-group-item:hover {
+        background-color: rgba(var(--accent-color-rgb), 0.02);
+    }
+    .bg-primary-subtle {
+        background-color: rgba(13, 110, 253, 0.05) !important;
+    }
+</style>

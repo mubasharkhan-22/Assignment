@@ -1,0 +1,77 @@
+@model IEnumerable<Assignment.Models.NDCApplication>
+@using Assignment.Models.Enums
+@{
+    ViewData["Title"] = "Incoming Requests";
+    Layout = "~/Views/Shared/_DashboardLayout.cshtml";
+}
+
+<div class="row">
+    <div class="col-12">
+        <div class="dashboard-card p-4">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <div>
+                    <h3 class="fw-bold mb-0">Incoming Requests</h3>
+                    <p class="text-muted small">Files submitted by Dealers awaiting Transfer Branch processing.</p>
+                </div>
+                <span class="badge bg-primary-theme text-white rounded-pill px-3">@Model.Count() Pending Files</span>
+            </div>
+
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+                    <thead>
+                        <tr>
+                            <th>Applicant</th>
+                            <th>Dealer</th>
+                            <th>Property Info</th>
+                            <th>Submitted On</th>
+                            <th class="text-end">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody class="text-dark">
+                        @foreach (var item in Model)
+                        {
+                            <tr>
+                                <td>
+                                    <div class="fw-bold">@item.ApplicantName</div>
+                                    <div class="text-muted small">@item.ApplicantCNIC</div>
+                                </td>
+                                <td>
+                                    @if(item.Dealer != null)
+                                    {
+                                        <div class="text-primary-theme fw-500">@item.Dealer.FullName</div>
+                                        <div class="text-muted smaller">@item.Dealer.Email</div>
+                                    }
+                                    else
+                                    {
+                                        <span class="text-muted small">Direct Submission</span>
+                                    }
+                                </td>
+                                <td>
+                                    <div class="smaller">@item.PlotSize @item.FileType</div>
+                                    <div class="text-muted smaller">@item.Phase, @item.FileNumber</div>
+                                </td>
+                                <td>
+                                    <div class="smaller">@item.LastUpdated?.ToString("dd MMM yyyy")</div>
+                                    <div class="text-muted smaller">@item.LastUpdated?.ToString("hh:mm tt")</div>
+                                </td>
+                                <td class="text-end">
+                                    <a asp-action="Details" asp-route-id="@item.Id" class="btn btn-sm btn-outline-primary-theme rounded-pill px-3">
+                                        <i class="fas fa-file-signature me-1"></i> Process
+                                    </a>
+                                </td>
+                            </tr>
+                        }
+                        @if (!Model.Any())
+                        {
+                            <tr>
+                                <td colspan="5" class="text-center py-5 text-muted italic">
+                                    No incoming requests at the moment.
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>

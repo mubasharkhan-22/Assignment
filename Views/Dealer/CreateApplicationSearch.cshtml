@@ -1,0 +1,93 @@
+@{
+    ViewData["Title"] = "Create New Application";
+    Layout = "~/Views/Shared/_DashboardLayout.cshtml";
+}
+
+<div class="container-fluid">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="h4 mb-0 text-primary-theme fw-bold">
+                <i class="fas fa-plus-circle me-2 text-primary"></i> Create NDC Application
+            </h2>
+            <p class="text-muted small mb-0">Search for the Property Owner to start a new application.</p>
+        </div>
+    </div>
+
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="card border-0 shadow-sm rounded-4 p-4">
+                <form asp-action="CreateApplicationSearch" method="post">
+                    @Html.AntiForgeryToken()
+                    <div class="text-center mb-4">
+                        <div class="avatar-lg bg-light text-primary rounded-circle mx-auto mb-3 d-flex align-items-center justify-content-center" style="width: 80px; height: 80px; font-size: 2rem;">
+                            <i class="fas fa-search"></i>
+                        </div>
+                        <h5 class="fw-bold">Find Property Owner</h5>
+                        <p class="text-muted small">Search by CNIC or Phone Number to verify registration.</p>
+                    </div>
+
+                    <div class="row g-2 mb-3">
+                         <div class="col-md-4">
+                            <label class="form-label fw-bold small text-uppercase">Search By</label>
+                            <select name="searchType" id="searchType" class="form-select bg-light border-0" onchange="updatePlaceholder()">
+                                <option value="CNIC">CNIC</option>
+                                <option value="Phone">Phone Number</option>
+                            </select>
+                        </div>
+                        <div class="col-md-8">
+                             <label class="form-label fw-bold small text-uppercase">Search Value</label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-light border-end-0"><i class="fas fa-id-card text-muted" id="searchIcon"></i></span>
+                                <input type="text" name="searchTerm" id="searchTerm" class="form-control border-start-0 ps-0" placeholder="XXXXX-XXXXXXX-X" required />
+                            </div>
+                        </div>
+                    </div>
+
+                    @if (!ViewData.ModelState.IsValid)
+                    {
+                        <div class="alert alert-danger small rounded-3 mb-3">
+                            <i class="fas fa-exclamation-circle me-1"></i> 
+                            @Html.ValidationSummary(true, "")
+                        </div>
+                    }
+
+                    <div class="d-grid gap-2">
+                        <button type="submit" class="btn btn-primary rounded-pill py-2 fw-bold">
+                            Search Owner <i class="fas fa-arrow-right ms-2"></i>
+                        </button>
+                        <a href="@Url.Action("Dashboard", "Dealer")" class="btn btn-light rounded-pill py-2 text-muted">Cancel</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    function updatePlaceholder() {
+        var type = document.getElementById("searchType").value;
+        var input = document.getElementById("searchTerm");
+        var icon = document.getElementById("searchIcon");
+        
+        console.log("Switching search type to: " + type);
+
+        var alertBox = document.querySelector(".alert-danger");
+        if(alertBox) alertBox.style.display = 'none';
+        
+        if (type === "CNIC") {
+            input.placeholder = "XXXXX-XXXXXXX-X";
+            input.setAttribute("maxlength", "15");
+            icon.className = "fas fa-id-card text-muted";
+        } else {
+            input.placeholder = "03XXXXXXXXX or +92XXXXXXXXXX";
+            input.removeAttribute("maxlength"); 
+             icon.className = "fas fa-phone text-muted";
+        }
+    }
+    
+    document.getElementById("searchTerm").addEventListener("input", function() {
+        console.log("User input detected in search field...");
+        var alertBox = document.querySelector(".alert-danger");
+        if(alertBox) alertBox.style.display = 'none';
+    });
+</script>

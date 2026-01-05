@@ -1,0 +1,139 @@
+@model Assignment.Models.NDCApplication
+@{
+    ViewData["Title"] = "View NDC Application";
+    Layout = "~/Views/Shared/_DashboardLayout.cshtml";
+}
+
+<div class="row justify-content-center">
+    <div class="col-lg-10">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <div>
+                <h2 class="text-white mb-1">NDC Application Detail</h2>
+                <span class="badge @(Model.Status == Assignment.Models.Enums.ApplicationStatus.Draft ? "bg-warning text-dark" : "bg-info")">
+                    Status: @Model.Status
+                </span>
+            </div>
+            <a href="@Url.Action("MyApplications", "Owner")" class="btn btn-outline-light btn-sm">
+                <i class="fas fa-arrow-left"></i> Back to My Applications
+            </a>
+        </div>
+
+        <div class="card bg-dark text-white border-secondary mb-4">
+            <div class="card-body p-4">
+                <h5 class="text-info border-bottom border-secondary pb-2 mb-3">1. Applicant Details (Seller / Owner)</h5>
+                <div class="row g-3 mb-4">
+                    <div class="col-md-6">
+                        <label class="form-label text-white-50">Applicant Name</label>
+                        <p class="form-control-plaintext text-white border-bottom border-secondary pb-1">@(Model.ApplicantName ?? "-")</p>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label text-white-50">Relation (S/W/D of)</label>
+                        <p class="form-control-plaintext text-white border-bottom border-secondary pb-1">@(Model.ApplicantRelation ?? "-")</p>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label text-white-50">CNIC No</label>
+                        <p class="form-control-plaintext text-white border-bottom border-secondary pb-1">@(Model.ApplicantCNIC ?? "-")</p>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label text-white-50">Mobile No</label>
+                        <p class="form-control-plaintext text-white border-bottom border-secondary pb-1">@(Model.ApplicantMobile ?? "-")</p>
+                    </div>
+                     <div class="col-12">
+                        <label class="form-label text-white-50">Address</label>
+                        <p class="form-control-plaintext text-white border-bottom border-secondary pb-1">@(Model.ApplicantAddress ?? "-")</p>
+                    </div>
+                </div>
+
+                <h5 class="text-warning border-bottom border-secondary pb-2 mb-3">2. Property Details</h5>
+                <div class="row g-3 mb-4">
+                    <div class="col-md-4">
+                        <label class="form-label text-white-50">File / Plot</label>
+                        <p class="form-control-plaintext text-white border-bottom border-secondary pb-1">@Model.FileType</p>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label text-white-50">File/Plot No</label>
+                        <p class="form-control-plaintext text-white border-bottom border-secondary pb-1">@(Model.FileNumber ?? "-")</p>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label text-white-50">Plot Size</label>
+                        <p class="form-control-plaintext text-white border-bottom border-secondary pb-1">@(Model.PlotSize ?? "-")</p>
+                    </div>
+                     <div class="col-md-4">
+                        <label class="form-label text-white-50">Phase</label>
+                        <p class="form-control-plaintext text-white border-bottom border-secondary pb-1">@(Model.Phase ?? "-")</p>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label text-white-50">Membership No</label>
+                        <p class="form-control-plaintext text-white border-bottom border-secondary pb-1">@(Model.MembershipNumber ?? "-")</p>
+                    </div>
+                     <div class="col-md-4">
+                        <label class="form-label text-white-50">Location/Plot No</label>
+                        <p class="form-control-plaintext text-white border-bottom border-secondary pb-1">@(Model.LocationPlotNumber ?? "-")</p>
+                    </div>
+                </div>
+
+                <h5 class="text-success border-bottom border-secondary pb-2 mb-3">3. Transferee Details</h5>
+                <div class="row g-3 mb-4">
+                    <div class="col-md-6">
+                        <label class="form-label text-white-50">Name</label>
+                        <p class="form-control-plaintext text-white border-bottom border-secondary pb-1">@(Model.TransfereeName ?? "-")</p>
+                    </div>
+                     <div class="col-md-6">
+                        <label class="form-label text-white-50">Relation</label>
+                        <p class="form-control-plaintext text-white border-bottom border-secondary pb-1">@(Model.TransfereeRelation ?? "-")</p>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label text-white-50">CNIC No</label>
+                        <p class="form-control-plaintext text-white border-bottom border-secondary pb-1">@(Model.TransfereeCNIC ?? "-")</p>
+                    </div>
+                </div>
+
+                <h5 class="text-light border-bottom border-secondary pb-2 mb-3">4. Attached Documents</h5>
+                <div class="row g-3 mb-4">
+                    @if (Model.Documents != null && Model.Documents.Any())
+                    {
+                        @foreach (var doc in Model.Documents)
+                        {
+                            <div class="col-md-6">
+                                <div class="p-3 border border-secondary rounded bg-black bg-opacity-25 d-flex justify-content-between align-items-center">
+                                    <div>
+                                        <div class="fw-bold">@doc.DocumentName</div>
+                                        <small class="text-white-50">Uploaded: @doc.UploadDate.ToString("MMM dd, yyyy")</small>
+                                    </div>
+                                    <a href="@doc.FilePath" target="_blank" class="btn btn-sm btn-info">
+                                        <i class="fas fa-external-link-alt me-1"></i> View File
+                                    </a>
+                                </div>
+                            </div>
+                        }
+                    }
+                    else
+                    {
+                        <div class="col-12 text-white-50 italic">No documents attached.</div>
+                    }
+                </div>
+
+                @if(!string.IsNullOrWhiteSpace(Model.ApplicationToSecretaryContent))
+                {
+                    <div class="mb-4">
+                        <label class="form-label text-info fw-bold">Application to Secretary Content</label>
+                        <div class="p-3 border border-secondary rounded bg-black bg-opacity-25 text-white" style="white-space: pre-wrap;">
+                            @Model.ApplicationToSecretaryContent
+                        </div>
+                    </div>
+                }
+                
+                <div class="row g-3 border-top border-secondary pt-3">
+                     <div class="col-md-6">
+                        <label class="form-label text-white-50">Applied Date</label>
+                        <p class="text-white">@(Model.AppliedDate?.ToString("MMM dd, yyyy") ?? "-")</p>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label text-white-50">Launching Date</label>
+                        <p class="text-white">@(Model.LaunchingDate?.ToString("MMM dd, yyyy") ?? "-")</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

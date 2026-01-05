@@ -1,0 +1,207 @@
+/* auth.css */
+:root {
+    --dha-green: #0D5F00;
+    /* Camarone Green */
+    --dha-gold: #C5A059;
+    /* Prestigious Gold */
+    --dha-red: #E73A70;
+    /* Cerise Red (Brand Accent) */
+    --text-color: #1a1a1a;
+    --text-muted: #666;
+    --glass-bg: rgba(255, 255, 255, 0.92);
+    --glass-border: 1px solid rgba(255, 255, 255, 0.6);
+    --shadow: 0 10px 40px 0 rgba(13, 95, 0, 0.15);
+}
+
+body {
+    background-color: #f8f9fa;
+    margin: 0;
+    padding: 0;
+    overflow-x: hidden;
+    /* Prevent horizontal scroll */
+}
+
+.auth-page-wrapper {
+    /* DHA Green Gradient Background */
+    background: linear-gradient(135deg, #052b00 0%, #0D5F00 60%, #1a7a00 100%);
+    min-height: 100vh;
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Poppins', sans-serif;
+    margin: 0;
+    padding: 20px;
+    position: relative;
+    overflow: hidden;
+    /* Prevent blobs from causing scroll */
+}
+
+/* Background patterns/circles */
+.auth-page-wrapper::before,
+.auth-page-wrapper::after {
+    content: '';
+    position: absolute;
+    width: 400px;
+    height: 400px;
+    border-radius: 50%;
+    z-index: 0;
+    filter: blur(90px);
+}
+
+.auth-page-wrapper::before {
+    background: rgba(197, 160, 89, 0.15);
+    /* Gold Glow */
+    top: -100px;
+    left: -100px;
+}
+
+.auth-page-wrapper::after {
+    background: rgba(13, 95, 0, 0.4);
+    /* Green Glow */
+    bottom: -100px;
+    right: -100px;
+}
+
+.auth-container {
+    width: 100%;
+    max-width: 460px;
+    position: relative;
+    z-index: 1;
+}
+
+.auth-card {
+    background: var(--glass-bg);
+    backdrop-filter: blur(15px);
+    -webkit-backdrop-filter: blur(15px);
+    border-radius: 16px;
+    /* Slightly sharper for professional look */
+    border: var(--glass-border);
+    box-shadow: var(--shadow);
+    padding: 2.5rem 2.5rem;
+    text-align: center;
+    border-top: 4px solid var(--dha-gold);
+    /* Gold border top */
+}
+
+/* Logo Area */
+.auth-logo {
+    max-width: 120px;
+    margin-bottom: 1.5rem;
+    display: inline-block;
+}
+
+.auth-header {
+    margin-bottom: 2rem;
+}
+
+.auth-header h2 {
+    color: var(--dha-green);
+    font-weight: 700;
+    margin-bottom: 0.5rem;
+    font-size: 1.8rem;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.auth-header p {
+    color: var(--text-muted);
+    font-size: 0.9rem;
+    font-weight: 500;
+}
+
+.form-floating {
+    margin-bottom: 1.25rem;
+    text-align: left;
+}
+
+.form-floating>.form-control {
+    border-radius: 8px;
+    border: 1px solid #ced4da;
+    background: #fff;
+    height: 3.5rem;
+    padding: 1rem 0.75rem;
+    color: var(--text-color);
+}
+
+.form-floating>.form-control:focus {
+    border-color: var(--dha-green);
+    box-shadow: 0 0 0 4px rgba(13, 95, 0, 0.1);
+}
+
+.form-floating>label {
+    padding: 1rem 0.75rem;
+    color: var(--text-muted);
+}
+
+.btn-primary-auth {
+    background: var(--dha-green);
+    border: none;
+    border-radius: 8px;
+    padding: 1rem;
+    font-weight: 600;
+    width: 100%;
+    color: white;
+    font-size: 1rem;
+    margin-top: 1.5rem;
+    transition: all 0.3s ease;
+    cursor: pointer;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.btn-primary-auth:hover {
+    background: #094000;
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(13, 95, 0, 0.3);
+}
+
+.password-toggle {
+    position: absolute;
+    right: 15px;
+    top: 16px;
+    /* Adjust based on input height */
+    cursor: pointer;
+    color: var(--text-muted);
+    z-index: 10;
+    transition: color 0.2s;
+}
+
+.password-toggle:hover {
+    color: var(--dha-green);
+}
+
+.auth-footer {
+    margin-top: 2rem;
+    font-size: 0.85rem;
+    color: var(--text-muted);
+    border-top: 1px solid #eee;
+    padding-top: 1.5rem;
+}
+
+.auth-footer a {
+    color: var(--dha-green);
+    text-decoration: none;
+    font-weight: 600;
+}
+
+.auth-footer a:hover {
+    color: var(--dha-gold);
+    text-decoration: underline;
+}
+
+.validation-summary-errors {
+    text-align: left;
+    color: var(--dha-red);
+    margin-bottom: 1.5rem;
+    padding: 0.75rem;
+    background: rgba(231, 58, 112, 0.1);
+    border-radius: 8px;
+    font-size: 0.85rem;
+    border-left: 3px solid var(--dha-red);
+}
+
+.validation-summary-errors ul {
+    margin: 0;
+    padding-left: 1.2rem;
+}

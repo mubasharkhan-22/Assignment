@@ -1,0 +1,99 @@
+@model IEnumerable<Assignment.Models.ApplicationUser>
+@using Assignment.Models
+
+@{
+    ViewData["Title"] = "All Users";
+    Layout = "~/Views/Shared/_DashboardLayout.cshtml";
+}
+
+<div class="row">
+    <div class="col-12">
+        <div class="dashboard-card">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                 <h3 class="mb-0">System Users</h3>
+                 <span class="badge bg-info text-dark">@Model.Count() Total Users</span>
+            </div>
+           
+            @if (TempData["ErrorMessage"] != null)
+            {
+                <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                    @TempData["ErrorMessage"]
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+            }
+
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+                    <thead>
+                        <tr class="text-primary-theme">
+                            <th>User</th>
+                            <th>Role</th>
+                            <th>Status</th>
+                            <th>Phone</th>
+                            <th class="text-end">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody class="text-dark">
+                        @foreach (var user in Model)
+                        {
+                            <tr>
+                                <td>
+                                    <div class="d-flex align-items-center">
+                                        <div class="avatar-sm bg-secondary rounded-circle me-3 d-flex align-items-center justify-content-center text-white fw-bold shadow-sm" style="width:40px; height:40px; background-color: var(--accent-color) !important;">
+                                            @(user.UserName?.Substring(0, 1).ToUpper() ?? "U")
+                                        </div>
+                                        <div>
+                                            <div class="fw-bold">@user.Email</div>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    @if(user.Portal_Id.HasValue)
+                                    {
+                                        <span class="badge bg-success bg-opacity-10 text-success border border-success border-opacity-25">@((PortalType)user.Portal_Id)</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-secondary">N/A</span>
+                                    }
+                                </td>
+                                <td>
+                                    @if(user.EmailConfirmed)
+                                    {
+                                         <span class="badge bg-success bg-opacity-10 text-success border border-success border-opacity-25">Active</span>
+                                    }
+                                    else
+                                    {
+                                         <span class="badge bg-warning bg-opacity-10 text-warning border border-warning border-opacity-25">Pending</span>
+                                    }
+                                </td>
+                                <td class="text-muted">@user.PhoneNumber</td>
+                                <td class="text-end">
+                                    @if (!user.EmailConfirmed)
+                                    {
+                                        <form asp-action="ApproveUser" asp-controller="Admin" method="post" class="d-inline">
+                                            <input type="hidden" name="userId" value="@user.Id" />
+                                            <input type="hidden" name="redirectUrl" value="@Url.Action("AllUsers", "Admin")" />
+                                            <button type="submit" class="btn btn-sm btn-success rounded-pill px-3 shadow-sm" title="Approve User">
+                                                <i class="fas fa-check me-1"></i> Approve
+                                            </button>
+                                        </form>
+                                    }
+                                    else
+                                    {
+                                        <form asp-action="ImpersonateUser" asp-controller="Admin" method="post" class="d-inline" onsubmit="return confirm('Are you sure you want to login as this user? You will be logged out of Admin.');">
+                                            <input type="hidden" name="userId" value="@user.Id" />
+                                            <button type="submit" class="btn btn-sm btn-outline-warning rounded-pill px-3 shadow-sm" title="Login As User">
+                                                <i class="fas fa-key me-1"></i> Login
+                                            </button>
+                                        </form>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>

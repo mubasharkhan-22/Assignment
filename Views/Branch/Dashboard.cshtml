@@ -1,0 +1,104 @@
+@using Assignment.Models.Enums
+@{
+    ViewData["Title"] = "Branch Dashboard";
+    Layout = "~/Views/Shared/_DashboardLayout.cshtml";
+    var stats = ViewBag.Stats;
+}
+
+<div class="row">
+    <div class="col-12 mb-4">
+        <h3 class="fw-bold">@ViewBag.BranchName Portal</h3>
+        <p class="text-muted">Welcome to the @ViewBag.BranchName Operations Dashboard.</p>
+    </div>
+</div>
+
+<div class="row mb-4">
+    @if (ViewBag.BranchName.Contains("Transfer"))
+    {
+        <div class="col-md-4">
+            <div class="dashboard-card text-center p-4 h-100">
+                <div class="mb-3">
+                    <i class="fas fa-file-import fa-3x text-primary-theme"></i>
+                </div>
+                <h4 class="fw-bold text-dark">@stats.PendingRequests</h4>
+                <div class="text-muted">Incoming Requests</div>
+                <p class="small text-muted mt-2">Files submitted by Dealers awaiting your review.</p>
+                <a asp-action="IncomingRequests" class="btn btn-primary-theme btn-sm rounded-pill px-4 mt-2">View Requests</a>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="dashboard-card text-center p-4 h-100">
+                <div class="mb-3">
+                    <i class="fas fa-share-square fa-3x text-success"></i>
+                </div>
+                <h4 class="fw-bold text-dark">@stats.PendingClearance</h4>
+                <div class="text-muted">In Clearance</div>
+                <p class="small text-muted mt-2">Files currently with other departments for verification.</p>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="dashboard-card text-center p-4 h-100">
+                <div class="mb-3">
+                    <i class="fas fa-check-double fa-3x text-info"></i>
+                </div>
+                <h4 class="fw-bold text-dark">@stats.TotalApproved</h4>
+                <div class="text-muted">Completed NDC</div>
+                <p class="small text-muted mt-2">Total applications that have reached file transfer.</p>
+            </div>
+        </div>
+    }
+    else if (ViewBag.BranchName.Contains("Plans"))
+    {
+        <div class="col-md-4">
+            <div class="dashboard-card text-center p-4 h-100">
+                <div class="mb-3">
+                    <i class="fas fa-file-signature fa-3x text-warning"></i>
+                </div>
+                <h4 class="fw-bold text-dark">@stats.PendingRequests</h4>
+                <div class="text-muted">Pending Verification</div>
+                <p class="small text-muted mt-2">New files forwarded from Transfer Branch for Plans verification.</p>
+                <a asp-action="IncomingRequests" class="btn btn-warning btn-sm rounded-pill px-4 mt-2">View Files</a>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="dashboard-card text-center p-4 h-100">
+                <div class="mb-3">
+                    <i class="fas fa-check-circle fa-3x text-success"></i>
+                </div>
+                <h4 class="fw-bold text-dark">@stats.Processed</h4>
+                <div class="text-muted">Processed Files</div>
+                <p class="small text-muted mt-2">Total files you have verified and sent back.</p>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="dashboard-card text-center p-4 h-100">
+                <div class="mb-3">
+                    <i class="fas fa-folder-open fa-3x text-info"></i>
+                </div>
+                <h4 class="fw-bold text-dark">@stats.TotalApplications</h4>
+                <div class="text-muted">Total Active Files</div>
+                <p class="small text-muted mt-2">Current volume of NDC files across all departments.</p>
+            </div>
+        </div>
+    }
+</div>
+
+<div class="row">
+    <div class="col-12">
+        <div class="dashboard-card p-4">
+            <h5 class="fw-bold mb-4">Quick Actions</h5>
+            <div class="d-flex gap-3">
+                <a asp-action="IncomingRequests" class="btn btn-outline-primary-theme rounded-pill">
+                    <i class="fas fa-list-check me-2"></i> Process Incoming Files
+                </a>
+                <button class="btn btn-outline-secondary rounded-pill" disabled>
+                    <i class="fas fa-search me-2"></i> Track Application
+                </button>
+            </div>
+        </div>
+    </div>
+</div>

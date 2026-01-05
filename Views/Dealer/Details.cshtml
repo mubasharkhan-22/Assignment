@@ -1,0 +1,125 @@
+@model Assignment.Models.NDCApplication
+@{
+    ViewData["Title"] = "Review NDC Application";
+    Layout = "~/Views/Shared/_DashboardLayout.cshtml";
+}
+
+<div class="row justify-content-center">
+    <div class="col-lg-11">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2 class="text-primary-theme">Review Application #@Model.Id</h2>
+            <a href="@Url.Action("MyApplications", "Dealer")" class="btn btn-outline-secondary btn-sm rounded-pill px-3">
+                <i class="fas fa-arrow-left me-1"></i> Back to List
+            </a>
+        </div>
+
+        <div class="row g-4">
+            <div class="col-md-7">
+                <div class="card dashboard-card h-100">
+                    <div class="card-header border-0 bg-transparent ps-0 pb-3">
+                        <h5 class="mb-0 text-primary-theme"><i class="fas fa-info-circle me-2 text-success"></i> Owner's Provided Information</h5>
+                    </div>
+                    <div class="card-body p-0">
+                        <div class="row g-4 mb-4">
+                            <div class="col-md-6">
+                                <label class="text-muted small d-block mb-1">Owner Name</label>
+                                <div class="fw-bold border-bottom pb-2">@(!string.IsNullOrEmpty(Model.User.FullName) ? Model.User.FullName : Model.User.UserName)</div>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="text-muted small d-block mb-1">Owner CNIC</label>
+                                <div class="fw-bold border-bottom pb-2">@Model.User.CNIC</div>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="text-muted small d-block mb-1">Property Details</label>
+                                <div class="fw-bold border-bottom pb-2">@Model.FileNumber (@Model.PlotSize, @Model.Phase)</div>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="text-muted small d-block mb-1">Transferee</label>
+                                <div class="fw-bold border-bottom pb-2">@Model.TransfereeName (@Model.TransfereeCNIC)</div>
+                            </div>
+                        </div>
+
+                        <h6 class="text-success mt-5 mb-3">Owner Documents</h6>
+                        <div class="list-group list-group-flush rounded-4 overflow-hidden border">
+                            @foreach (var doc in Model.Documents)
+                            {
+                                <div class="list-group-item d-flex justify-content-between align-items-center py-3">
+                                    <div class="d-flex align-items-center">
+                                        <i class="fas fa-file-alt text-success me-3"></i>
+                                        <span>@doc.DocumentName</span>
+                                    </div>
+                                    <a href="@doc.FilePath" target="_blank" class="btn btn-sm btn-light">
+                                        <i class="fas fa-eye"></i>
+                                    </a>
+                                </div>
+                            }
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-5">
+                <form asp-action="Process" method="post" enctype="multipart/form-data">
+                    <input type="hidden" name="ApplicationId" value="@Model.Id" />
+                    
+                    <div class="card dashboard-card border-success h-100 shadow-sm">
+                        <div class="card-header border-0 bg-success bg-opacity-10 py-3 text-center">
+                            <h5 class="mb-0 text-success">Step 2: Requirement Upload</h5>
+                        </div>
+                        <div class="card-body p-4">
+                            @if (ViewData["Errors"] != null)
+                            {
+                                <div class="alert alert-danger border-0 shadow-sm py-2">
+                                    <ul class="mb-0 small">
+                                        @foreach (var error in (List<string>)ViewData["Errors"])
+                                        {
+                                            <li>@error</li>
+                                        }
+                                    </ul>
+                                </div>
+                            }
+
+                            <div class="mb-4">
+                                <label class="form-label fw-bold small">1. Payment Challan Form</label>
+                                <div class="file-upload-wrapper">
+                                    <input type="file" name="ChallanUpload" class="form-control" accept="application/pdf,image/*" required />
+                                    <small class="text-muted">Upload the bank payment challan.</small>
+                                </div>
+                            </div>
+
+                            <div class="mb-4">
+                                <label class="form-label fw-bold small">2. Seller Consent Form</label>
+                                <div class="file-upload-wrapper">
+                                    <input type="file" name="SellerConsentUpload" class="form-control" accept="application/pdf,image/*" required />
+                                    <small class="text-muted">Attach signed seller consent.</small>
+                                </div>
+                            </div>
+
+                            <div class="mb-4">
+                                <label class="form-label fw-bold small">3. Purchaser Consent Form</label>
+                                <div class="file-upload-wrapper">
+                                    <input type="file" name="PurchaserConsentUpload" class="form-control" accept="application/pdf,image/*" required />
+                                    <small class="text-muted">Attach signed purchaser consent.</small>
+                                </div>
+                            </div>
+
+                            <div class="d-grid mt-5">
+                                <button type="submit" class="btn btn-success btn-lg rounded-pill">
+                                    <i class="fas fa-paper-plane me-2"></i> Submit to Transfer Branch
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .text-primary-theme { color: var(--text-primary) !important; }
+    .file-upload-wrapper .form-control {
+        border-radius: 12px;
+        padding: 0.75rem;
+    }
+</style>

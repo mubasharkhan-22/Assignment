@@ -1,67 +1,195 @@
 ﻿@page
 @model RegisterModel
+@using Assignment.Models
 @{
-    ViewData["Title"] = "Register";
+    ViewData["Title"] = "Create Account";
+    Layout = "/Views/Shared/_AuthLayout.cshtml";
 }
 
-<h1>@ViewData["Title"]</h1>
-
-<div class="row">
-    <div class="col-md-4">
-        <form id="registerForm" asp-route-returnUrl="@Model.ReturnUrl" method="post">
-            <h2>Create a new account.</h2>
-            <hr />
-            <div asp-validation-summary="ModelOnly" class="text-danger" role="alert"></div>
-            <div class="form-floating mb-3">
-                <input asp-for="Input.Email" class="form-control" autocomplete="username" aria-required="true" placeholder="name@example.com" />
-                <label asp-for="Input.Email">Email</label>
-                <span asp-validation-for="Input.Email" class="text-danger"></span>
-            </div>
-            <div class="form-floating mb-3">
-                <input asp-for="Input.Password" class="form-control" autocomplete="new-password" aria-required="true" placeholder="password" />
-                <label asp-for="Input.Password">Password</label>
-                <span asp-validation-for="Input.Password" class="text-danger"></span>
-            </div>
-            <div class="form-floating mb-3">
-                <input asp-for="Input.ConfirmPassword" class="form-control" autocomplete="new-password" aria-required="true" placeholder="password" />
-                <label asp-for="Input.ConfirmPassword">Confirm Password</label>
-                <span asp-validation-for="Input.ConfirmPassword" class="text-danger"></span>
-            </div>
-            <button id="registerSubmit" type="submit" class="w-100 btn btn-lg btn-primary">Register</button>
-        </form>
-    </div>
-    <div class="col-md-6 col-md-offset-2">
-        <section>
-            <h3>Use another service to register.</h3>
-            <hr />
-            @{
-                if ((Model.ExternalLogins?.Count ?? 0) == 0)
-                {
-                    <div>
-                        <p>
-                            There are no external authentication services configured. See this <a href="https://go.microsoft.com/fwlink/?LinkID=532715">article
-                            about setting up this ASP.NET application to support logging in via external services</a>.
-                        </p>
+<div class="auth-page-wrapper">
+    <div class="auth-container">
+        <div class="auth-card">
+            @if (ViewData["RegistrationSuccess"] != null && (bool)ViewData["RegistrationSuccess"])
+            {
+                <div class="text-center p-4">
+                    <div class="mb-4">
+                        <i class="fas fa-check-circle text-success" style="font-size: 4rem;"></i>
                     </div>
-                }
-                else
-                {
-                    <form id="external-account" asp-page="./ExternalLogin" asp-route-returnUrl="@Model.ReturnUrl" method="post" class="form-horizontal">
-                        <div>
-                            <p>
-                                @foreach (var provider in Model.ExternalLogins!)
-                                {
-                                    <button type="submit" class="btn btn-primary" name="provider" value="@provider.Name" title="Log in using your @provider.DisplayName account">@provider.DisplayName</button>
-                                }
-                            </p>
-                        </div>
-                    </form>
-                }
+                    <h3 class="mb-3" style="color: var(--dha-green);">Request Sent!</h3>
+                    <p class="mb-4 text-muted">
+                        Your account request has been successfully sent to the Admin.
+                        <br />
+                        Once approved, you will be notified via SMS.
+                    </p>
+                    <a href="https://www.dhagwa.com/" class="btn btn-outline-success w-100 mb-3">
+                        <i class="fas fa-globe me-2"></i> Visit DHA Website
+                    </a>
+                     <a asp-page="./Login" class="btn btn-link text-decoration-none">
+                        Back to Login
+                    </a>
+                </div>
             }
-        </section>
+            else
+            {
+                <div class="auth-header">
+                    <h2 style="color: var(--dha-green); margin-bottom: 0;">DHA</h2>
+                    <h4 style="color: var(--dha-gold); text-transform: uppercase; letter-spacing: 2px; font-size: 1rem; margin-top: 0;">Gujranwala</h4>
+                    <p style="margin-top: 1rem;">Create your account to get started</p>
+                </div>
+                
+                <form id="registerForm" asp-route-returnUrl="@Model.ReturnUrl" method="post">
+                    <div asp-validation-summary="ModelOnly" class="validation-summary-errors" role="alert"></div>
+                    
+
+
+                    <div class="form-floating">
+                        <input asp-for="Input.FullName" class="form-control" aria-required="true" placeholder="First Last" />
+                        <label asp-for="Input.FullName">Full Name</label>
+                        <span asp-validation-for="Input.FullName" class="text-danger"></span>
+                    </div>
+
+                    <div class="form-floating">
+                        <input asp-for="Input.Email" class="form-control" autocomplete="username" aria-required="true" placeholder="name@example.com" />
+                        <label asp-for="Input.Email">Email address</label>
+                        <span asp-validation-for="Input.Email" class="text-danger"></span>
+                    </div>
+
+                    <div class="form-floating">
+                        <input asp-for="Input.CNIC" class="form-control" id="cnicInput" aria-required="true" placeholder="00000-0000000-0" maxlength="15" oninput="formatCNIC(this)" />
+                        <label asp-for="Input.CNIC">CNIC Number</label>
+                        <span asp-validation-for="Input.CNIC" class="text-danger"></span>
+                    </div>
+
+                    <div class="form-floating">
+                        <input asp-for="Input.MobileNumber" class="form-control" id="mobileInput" aria-required="true"maxlength="13" oninput="this.value = this.value.replace(/[^0-9+]/g, '')" />
+                        <label asp-for="Input.MobileNumber">Mobile Number (03XXXXXXXXX or +92XXXXXXXXXX)</label>
+                        <span asp-validation-for="Input.MobileNumber" class="text-danger"></span>
+                    </div>
+                    
+                    <div class="form-floating position-relative">
+                        <input asp-for="Input.Password" class="form-control" id="passwordInput" autocomplete="new-password" aria-required="true"/>
+                        <label asp-for="Input.Password">Password</label>
+                        <span class="password-toggle" onclick="togglePassword('passwordInput', 'passwordIcon')">
+                            <svg xmlns="http://www.w3.org/2000/svg" id="passwordIcon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-eye"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+                        </span>
+                        <span asp-validation-for="Input.Password" class="text-danger"></span>
+                    </div>
+                    
+                    <div class="form-floating position-relative">
+                        <input asp-for="Input.ConfirmPassword" class="form-control" id="confirmPasswordInput" autocomplete="new-password" aria-required="true" />
+                        <label asp-for="Input.ConfirmPassword">Confirm Password</label>
+                        <span class="password-toggle" onclick="togglePassword('confirmPasswordInput', 'confirmPasswordIcon')">
+                            <svg xmlns="http://www.w3.org/2000/svg" id="confirmPasswordIcon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-eye"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+                        </span>
+                        <span asp-validation-for="Input.ConfirmPassword" class="text-danger"></span>
+                    </div>
+                    
+                    <button id="registerSubmit" type="submit" class="btn-primary-auth">Create Account</button>
+                </form>
+
+                <div class="auth-footer">
+                    <p>Already have an account? <a asp-page="./Login" asp-route-returnUrl="@Model.ReturnUrl">Log in here</a></p>
+                </div>
+            }
+        </div>
     </div>
 </div>
 
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />
+    <script>
+        function formatCNIC(input) {
+            let val = input.value.replace(/\D/g, ''); 
+            console.log("Formatting CNIC input...", val);
+            if (val.length > 5) {
+                val = val.substring(0, 5) + '-' + val.substring(5);
+            }
+            if (val.length > 13) {
+                val = val.substring(0, 13) + '-' + val.substring(13, 14);
+            }
+            input.value = val;
+        }
+
+        function togglePassword(inputId, iconId) {
+            console.log("Toggling password visibility for: " + inputId);
+            const input = document.getElementById(inputId);
+            const icon = document.getElementById(iconId);
+            
+            if (input.type === "password") {
+                input.type = "text";
+                icon.innerHTML = '<path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path><line x1="1" y1="1" x2="23" y2="23"></line>';
+                icon.classList.add('feather-eye-off');
+                icon.classList.remove('feather-eye');
+            } else {
+                input.type = "password";
+                icon.innerHTML = '<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle>';
+                icon.classList.remove('feather-eye-off');
+                icon.classList.add('feather-eye');
+            }
+        }
+
+        $(document).ready(function () {
+            console.log("Registration scripts initialized.");
+
+            $('#cnicInput').on('blur', function () {
+                var cnic = $(this).val();
+                console.log("Validating CNIC: " + cnic);
+                if (cnic.length === 15) { 
+                    $.ajax({
+                        url: '/Home/CheckCNIC',
+                        type: 'GET',
+                        data: { cnic: cnic },
+                        success: function (response) {
+                            console.log("CNIC check response: ", response);
+                            if (response.exists) {
+                                $('#cnicInput').addClass('is-invalid');
+                                $('span[data-valmsg-for="Input.CNIC"]').text('This CNIC is already registered.');
+                                $('#registerSubmit').prop('disabled', true);
+                            } else {
+                                $('#cnicInput').removeClass('is-invalid');
+                                $('#cnicInput').addClass('is-valid');
+                                $('span[data-valmsg-for="Input.CNIC"]').text('');
+                                checkSubmitButton();
+                            }
+                        }
+                    });
+                }
+            });
+
+            $('#Input_Email').on('blur', function () {
+                var email = $(this).val();
+                console.log("Validating Email: " + email);
+                if (email.length > 0) {
+                    $.ajax({
+                        url: '/Home/CheckEmail',
+                        type: 'GET',
+                        data: { email: email },
+                        success: function (response) {
+                            if (response.exists) {
+                                $('#Input_Email').addClass('is-invalid');
+                                $('span[data-valmsg-for="Input.Email"]').text('This Email is already taken.');
+                                $('#registerSubmit').prop('disabled', true);
+                            } else {
+                                $('#Input_Email').removeClass('is-invalid');
+                                $('#Input_Email').addClass('is-valid');
+                                $('span[data-valmsg-for="Input.Email"]').text('');
+                                checkSubmitButton();
+                            }
+                        }
+                    });
+                }
+            });
+
+            function checkSubmitButton() {
+                if ($('.is-invalid').length === 0) {
+                    $('#registerSubmit').prop('disabled', false);
+                }
+            }
+
+            $('#cnicInput, #Input_Email').on('input', function() {
+                 $(this).removeClass('is-invalid');
+                 if ($('.is-invalid').length === 0) $('#registerSubmit').prop('disabled', false);
+            });
+        });
+    </script>
 }
